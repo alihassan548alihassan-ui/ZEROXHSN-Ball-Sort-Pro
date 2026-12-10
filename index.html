@@ -157,8 +157,8 @@
       transition: transform 0.12s ease;
     }
 
-    .pill-btn:active, .icon-btn:active, .dock-btn:active {
-      transform: scale(0.92);
+    .pill-btn:active, .icon-btn:active, .dock-btn:active, .sponsor-banner:active {
+      transform: scale(0.95);
     }
 
     .level-pill {
@@ -331,7 +331,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 6px 2px 4px;
+      padding: 4px 2px 2px;
       position: relative;
     }
 
@@ -340,7 +340,7 @@
       flex-wrap: wrap;
       justify-content: center;
       align-items: flex-end;
-      gap: 14px 9px;
+      gap: 12px 9px;
       width: 100%;
     }
 
@@ -350,12 +350,12 @@
       align-items: center;
       cursor: pointer;
       position: relative;
-      padding-top: 34px;
+      padding-top: 32px;
     }
 
     .tube {
       width: var(--tube-w, 46px);
-      height: var(--tube-h, 214px);
+      height: var(--tube-h, 196px);
       background: linear-gradient(
         105deg,
         rgba(255, 248, 220, 0.22) 0%,
@@ -579,7 +579,7 @@
     }
 
     .ball.lifted {
-      transform: translateY(-38px) scale(1.07);
+      transform: translateY(-34px) scale(1.07);
       z-index: 10;
       box-shadow:
         inset -4px -5px 9px rgba(0, 0, 0, 0.4),
@@ -592,7 +592,7 @@
     }
 
     @keyframes ballDrop {
-      0% { transform: translateY(-38px) scale(1.05); }
+      0% { transform: translateY(-34px) scale(1.05); }
       75% { transform: translateY(2px) scale(0.96); }
       100% { transform: translateY(0) scale(1); }
     }
@@ -602,34 +602,61 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-
-    .banner-slot {
+    .sponsor-banner {
       width: 100%;
-      min-height: 52px;
-      margin: 3px 0 2px;
-      border-radius: 10px;
-      background: rgba(15, 18, 28, 0.75);
-      border: 1px dashed rgba(251, 191, 36, 0.28);
+      margin: 4px 0 3px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(16, 185, 129, 0.42);
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #fbbf24;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
-    .banner-slot.has-native-ad {
-      background: transparent;
-      border-color: transparent;
+    .sponsor-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .sponsor-tag {
+      background: #10b981;
+      color: #042f2e;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+    }
+
+    .sponsor-text {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .sponsor-cta {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
     }
 
     .action-dock {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 5px;
-      padding: 5px 0 3px;
+      padding: 3px 0 3px;
     }
 
     .dock-btn {
@@ -670,7 +697,7 @@
 
     .toast {
       position: fixed;
-      bottom: 72px;
+      bottom: 112px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 18, 26, 0.96);
@@ -1132,7 +1159,7 @@
           <span id="hud-level" class="pill-val">1</span>
         </button>
 
-        <button id="btn-get-coins" class="pill-btn coin-pill" title="Watch Ad for +35 Coins">
+        <button id="btn-get-coins" class="pill-btn coin-pill" title="Watch Sponsor Offer for +35 Coins">
           <span>🪙</span>
           <span id="hud-coins">10</span>
           <span class="ad-mini-badge">+35 🎬</span>
@@ -1172,9 +1199,15 @@
       <div id="tubes-grid" class="tubes-grid"></div>
     </main>
 
-    <div id="toast" class="toast hidden"></div>
+    <div id="sponsor-banner" class="sponsor-banner" role="button" tabindex="0">
+      <div class="sponsor-left">
+        <span class="sponsor-tag">AD</span>
+        <span class="sponsor-text">⚡ Featured Partner Offer • Support Studio</span>
+      </div>
+      <span class="sponsor-cta">OPEN ➔</span>
+    </div>
 
-    <div id="banner-slot" class="banner-slot">⚡ SPONSORED BANNER • ZEROXHSN</div>
+    <div id="toast" class="toast hidden"></div>
 
     <footer class="action-dock">
       <button id="btn-restart" class="dock-btn">
@@ -1232,7 +1265,7 @@
     <div class="modal-card win-card" style="border-color:#ef4444;">
       <div class="win-badge" style="color:#fca5a5; background:rgba(239,68,68,0.18);">⏱️ TIME'S UP!</div>
       <h2>Speed Timer Expired</h2>
-      <p class="modal-desc">Watch a quick Rewarded Ad to add <strong>+30 Seconds</strong> and finish this stage!</p>
+      <p class="modal-desc">Check out a quick Sponsor Offer to add <strong>+30 Seconds</strong> and finish this stage!</p>
       <button id="btn-revive-time" class="ad-cta">🎬 WATCH AD (+30s TIME)</button>
       <button id="btn-retry-timeout" class="secondary-cta">↻ Restart Level</button>
     </div>
@@ -1244,7 +1277,7 @@
         <h3>🎁 Daily Login Rewards</h3>
         <button id="btn-close-daily" class="close-modal">✕</button>
       </div>
-      <p class="modal-desc">Claim your daily streak bonus! Watch an ad to double today's gift.</p>
+      <p class="modal-desc">Claim your daily streak bonus! Come back every day for bigger gifts.</p>
       <div id="daily-grid" class="daily-grid"></div>
       <button id="btn-claim-daily" class="primary-cta">CLAIM TODAY'S GIFT</button>
     </div>
@@ -1252,9 +1285,9 @@
 
   <div id="modal-ad" class="modal-backdrop hidden">
     <div class="modal-card win-card">
-      <div class="win-badge">🎬 SPONSORED REWARD AD</div>
+      <div class="win-badge">🎬 MONETAG PARTNER OFFER</div>
       <h2 id="ad-modal-title">Unlocking Reward...</h2>
-      <p class="modal-desc">Watch short sponsor video to claim your free reward!</p>
+      <p class="modal-desc">Sponsor offer opened! Close the sponsor tab after viewing to claim your reward.</p>
       <div class="ad-progress-track">
         <div id="ad-progress-fill" class="ad-progress-fill"></div>
       </div>
@@ -1268,7 +1301,7 @@
         <h3>🎡 ZEROXHSN Lucky Spin</h3>
         <button id="btn-close-spin" class="close-modal">✕</button>
       </div>
-      <p class="modal-desc">Watch a Rewarded Ad to spin for Coins or Undos!</p>
+      <p class="modal-desc">Open a Sponsor Offer to spin for Coins or Undos!</p>
       <div class="wheel-wrap">
         <div class="wheel-pointer"></div>
         <div id="wheel-disc" class="wheel-disc">
@@ -1311,9 +1344,7 @@
   </div>
 
   <script>
-    const ADMOB_APP_ID = "ca-app-pub-4319806338755058~4999740182";
-    const ADMOB_REWARDED_ID = "ca-app-pub-4319806338755058/6065409643";
-    const ADMOB_BANNER_ID = "ca-app-pub-4319806338755058/2916303846";
+    const MONETAG_DIRECT_LINK = "https://uplcm.com/4/12369776";
     const PRIVACY_POLICY_URL = "https://zeroxhsnlegal.blogspot.com/p/privacy-policy-zeroxhsn-ball-sort-pro.html";
 
     const BALL_COLORS = [
@@ -1360,7 +1391,7 @@
       { id: "lvl2",   title: "Extreme Initiate",  desc: "Clear Level 1 (5-Ball)", reward: 15, check: s => s.maxUnlocked >= 2 },
       { id: "lvl4",   title: "1-Tube Survivor",   desc: "Clear Level 3 (1 Empty)", reward: 25, check: s => s.maxUnlocked >= 4 },
       { id: "lvl7",   title: "Speed Demon",       desc: "Reach Level 7",           reward: 35, check: s => s.maxUnlocked >= 7 },
-      { id: "ads3",   title: "Ad Supporter VIP",  desc: "Watch 3 Rewarded Ads",    reward: 40, check: s => s.adsWatched >= 3 }
+      { id: "ads3",   title: "Sponsor VIP",       desc: "Open 3 Sponsor Offers",   reward: 40, check: s => s.adsWatched >= 3 }
     ];
 
     const MORE_APPS = [
@@ -1483,91 +1514,38 @@
     }
 
     // =========================================================
-    // IMPROVED CAPACITOR ADMOB BRIDGE (PRELOAD + RETRY + FALLBACK)
+    // MONETAG SMARTLINK BRIDGE (CUSTOM TABS + REWARD UNLOCK)
     // =========================================================
     let pendingAdCallback = null;
     let adSimTimer = null;
     let isAdOpen = false;
-    let nativeAdMobReady = false;
-    let rewardVideoLoaded = false;
+    let adTimerFinished = false;
 
-    function getAdMobPlugin() {
+    async function openMonetagDirectLink(url) {
       try {
         const cap = window.Capacitor;
-        if (cap && cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
-        if (window.Capacitor && window.Capacitor.isPluginAvailable && window.Capacitor.isPluginAvailable("AdMob")) {
-          return window.Capacitor.Plugins.AdMob;
+        if (cap && cap.Plugins && cap.Plugins.Browser && typeof cap.Plugins.Browser.open === "function") {
+          await cap.Plugins.Browser.open({
+            url: url,
+            toolbarColor: "#0b0d13",
+            presentationStyle: "popover"
+          });
+          return true;
         }
       } catch (e) {}
-      return null;
-    }
 
-    async function preloadRewardedAd() {
-      const AdMob = getAdMobPlugin();
-      if (!AdMob) return;
       try {
-        if (!nativeAdMobReady) {
-          await AdMob.initialize({ initializeForTesting: false });
-          nativeAdMobReady = true;
-        }
-        await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID });
-        rewardVideoLoaded = true;
+        window.open(url, "_blank", "noopener,noreferrer");
+        return true;
       } catch (e) {
-        rewardVideoLoaded = false;
+        return false;
       }
     }
 
-
-    let bannerVisible = false;
-
-    async function showNativeBanner() {
-      const AdMob = getAdMobPlugin();
-      const slotEl = document.getElementById("banner-slot");
-      if (!AdMob || bannerVisible) return;
-      try {
-        if (!nativeAdMobReady) {
-          await AdMob.initialize({ initializeForTesting: false });
-          nativeAdMobReady = true;
-        }
-        await AdMob.showBanner({
-          adId: ADMOB_BANNER_ID,
-          adSize: "BANNER",
-          position: "BOTTOM_CENTER",
-          margin: 56,
-          isTesting: false
-        });
-        bannerVisible = true;
-        if (slotEl) slotEl.classList.add("has-native-ad");
-      } catch (e) {
-        bannerVisible = false;
-        if (slotEl) slotEl.classList.remove("has-native-ad");
-      }
-    }
-
-    async function initNativeAdMob() {
-      const AdMob = getAdMobPlugin();
-      if (!AdMob) return;
-      try {
-        if (AdMob.addListener) {
-          AdMob.addListener("onRewardedVideoAdLoaded", () => {
-            rewardVideoLoaded = true;
-          });
-          AdMob.addListener("onRewardedVideoAdFailedToLoad", () => {
-            rewardVideoLoaded = false;
-          });
-          AdMob.addListener("onRewardedVideoAdDismissed", () => {
-            rewardVideoLoaded = false;
-            preloadRewardedAd();
-          });
-        }
-        await preloadRewardedAd();
-        await showNativeBanner();
-      } catch (e) {}
-    }
-
-    window.onAdRewardEarned = function(placement) {
+    window.onAdRewardEarned = function() {
       modalAd.classList.add("hidden");
       isAdOpen = false;
+      adTimerFinished = false;
       clearInterval(adSimTimer);
       state.adsWatched++;
       saveProgress();
@@ -1578,74 +1556,63 @@
       }
     };
 
-    function runSponsorFallbackModal(placement, titleText) {
-      document.getElementById("ad-modal-title").textContent = titleText;
-      const fill = document.getElementById("ad-progress-fill");
-      const countEl = document.getElementById("ad-countdown");
-      fill.style.width = "0%";
-      modalAd.classList.remove("hidden");
-
-      let elapsed = 0;
-      const totalMs = 5000;
-      clearInterval(adSimTimer);
-      adSimTimer = setInterval(() => {
-        elapsed += 250;
-        const pct = Math.min(100, (elapsed / totalMs) * 100);
-        fill.style.width = pct + "%";
-        const secLeft = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
-        countEl.textContent = secLeft > 0 ? `Ad finishes in ${secLeft}s...` : "Granting reward!";
-        if (elapsed >= totalMs) {
-          clearInterval(adSimTimer);
-          window.onAdRewardEarned(placement);
+    function initMonetagListeners() {
+      try {
+        const cap = window.Capacitor;
+        if (cap && cap.Plugins && cap.Plugins.Browser && cap.Plugins.Browser.addListener) {
+          cap.Plugins.Browser.addListener("browserFinished", () => {
+            if (isAdOpen && adTimerFinished) {
+              window.onAdRewardEarned();
+            }
+          });
         }
-      }, 250);
+      } catch (e) {}
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && isAdOpen && adTimerFinished) {
+          window.onAdRewardEarned();
+        }
+      });
     }
 
     async function triggerRewardedAd(placement, titleText, onReward) {
       if (isAdOpen) return;
       pendingAdCallback = onReward;
       isAdOpen = true;
+      adTimerFinished = false;
 
-      const AdMob = getAdMobPlugin();
-      if (AdMob) {
-        try {
-          if (!nativeAdMobReady) {
-            await AdMob.initialize({ initializeForTesting: false });
-            nativeAdMobReady = true;
+      document.getElementById("ad-modal-title").textContent = titleText;
+      const fill = document.getElementById("ad-progress-fill");
+      const countEl = document.getElementById("ad-countdown");
+      fill.style.width = "0%";
+      modalAd.classList.remove("hidden");
+
+      openMonetagDirectLink(MONETAG_DIRECT_LINK);
+
+      let elapsed = 0;
+      const totalMs = 4500;
+      clearInterval(adSimTimer);
+      adSimTimer = setInterval(() => {
+        elapsed += 250;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        fill.style.width = pct + "%";
+        const secLeft = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        countEl.textContent = secLeft > 0 ? `Verifying offer (${secLeft}s)...` : "Unlocking reward!";
+        if (elapsed >= totalMs) {
+          clearInterval(adSimTimer);
+          adTimerFinished = true;
+          if (!document.hidden) {
+            window.onAdRewardEarned();
           }
-          if (!rewardVideoLoaded) {
-            showToast("Loading Ad...");
-            await Promise.race([
-              AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID }),
-              new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4500))
-            ]);
-          }
-          const rewardItem = await AdMob.showRewardVideoAd();
-          isAdOpen = false;
-          rewardVideoLoaded = false;
-          if (rewardItem) {
-            window.onAdRewardEarned(placement);
-          } else {
-            pendingAdCallback = null;
-            showToast("Watch full ad to claim reward!");
-          }
-          preloadRewardedAd();
-          return;
-        } catch (err) {
-          // If AdMob unit is newly created / no fill yet, use fallback modal so users aren't blocked
-          preloadRewardedAd();
-          runSponsorFallbackModal(placement, titleText);
-          return;
         }
-      }
-
-      if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === "function") {
-        window.AndroidAds.showRewardedAd(placement);
-        return;
-      }
-
-      runSponsorFallbackModal(placement, titleText);
+      }, 250);
     }
+
+    document.getElementById("sponsor-banner").addEventListener("click", () => {
+      vibrate(14);
+      sfxLift();
+      openMonetagDirectLink(MONETAG_DIRECT_LINK);
+    });
 
     function vibrate(ms = 14) {
       if (!state.hapticsOn) return;
@@ -2339,7 +2306,7 @@
         showToast("+2 Undos Unlocked!");
         render();
       } else {
-        triggerRewardedAd("free_undo", "Watch Ad for +2 Undos!", () => {
+        triggerRewardedAd("free_undo", "Unlocking +2 Undos!", () => {
           state.undosLeft += 2;
           sfxWin();
           showToast("+2 Free Undos Unlocked!");
@@ -2386,7 +2353,7 @@
           render();
         }
       } else {
-        triggerRewardedAd("free_hint", "Watch Ad for Free Hint!", () => {
+        triggerRewardedAd("free_hint", "Unlocking Smart Hint!", () => {
           executeHint();
         });
       }
@@ -2418,7 +2385,7 @@
         showToast("+1 Extra Tube Added!");
         render();
       } else {
-        triggerRewardedAd("free_tube", "Watch Ad for Extra Tube!", () => {
+        triggerRewardedAd("free_tube", "Unlocking Extra Tube!", () => {
           state.tubes.push([]);
           state.extraTubeAdded = true;
           state.selectedTube = -1;
@@ -2768,7 +2735,7 @@
 
         const footer = document.createElement("div");
         footer.className = "studio-footer";
-        footer.innerHTML = `<strong>ZEROXHSN Studio (HSNッ)</strong> • v0.1 Release<br/>AdMob & Offline Ready • All rights reserved`;
+        footer.innerHTML = `<strong>ZEROXHSN Studio (HSNッ)</strong> • v0.1 Release<br/>Offline & Monetag Ready • All rights reserved`;
         hubContent.appendChild(footer);
       }
     }
@@ -2788,7 +2755,7 @@
     loadSave();
     document.body.className = THEMES[state.themeIndex % THEMES.length].id;
     startLevel(state.level);
-    initNativeAdMob();
+    initMonetagListeners();
     initNativeNotifications();
   </script>
 </body>
