@@ -39,11 +39,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure AdMob App ID, Permissions & Crisp App Icons
+      - name: Configure AdMob App ID, SDK Versions & Crisp App Icons
         run: |
           pip install pillow
           python3 - << 'EOF'
-          import os, glob, xml.etree.ElementTree as ET
+          import os, re, glob, xml.etree.ElementTree as ET
           from PIL import Image
 
           # 1. Generate crisp PNG icons for every screen density
@@ -66,7 +66,28 @@ jobs:
               resized.save(f"{out_dir}/ic_launcher_round.png")
               resized.save(f"{out_dir}/ic_launcher_foreground.png")
 
-          # 2. Inject AdMob APPLICATION_ID, Portrait lock, and Permissions into AndroidManifest.xml
+          # 2. Find valid 16-digit AdMob App ID from repo files or use valid fallback
+          app_id = "ca-app-pub-3940256099942544~3347511713"
+          for fname in ["AD_BRIDGE_GUIDE.txt", "index.html", "README.txt"]:
+              if os.path.exists(fname):
+                  txt = open(fname, "r", encoding="utf-8", errors="ignore").read()
+                  m = re.search(r"ca-app-pub-\d{16}~\d{10}", txt)
+                  if m:
+                      app_id = m.group(0)
+                      break
+          print("Using valid AdMob App ID:", app_id)
+
+          # 3. Ensure Android 14 compatible Play Services Ads version in variables.gradle
+          vars_path = "android/variables.gradle"
+          if os.path.exists(vars_path):
+              vtxt = open(vars_path, "r", encoding="utf-8").read()
+              if "playServicesAdsVersion" in vtxt:
+                  vtxt = re.sub(r"playServicesAdsVersion\s*=\s*['\"][^'\"]+['\"]", "playServicesAdsVersion = '23.3.0'", vtxt)
+              else:
+                  vtxt = vtxt.replace("ext {", "ext {\n    playServicesAdsVersion = '23.3.0'")
+              open(vars_path, "w", encoding="utf-8").write(vtxt)
+
+          # 4. Inject valid AdMob APPLICATION_ID, Portrait lock, and Permissions into AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree = ET.parse(manifest_path)
@@ -78,14 +99,15 @@ jobs:
               if act.get(ns + "name", "").endswith("MainActivity"):
                   act.set(ns + "screenOrientation", "portrait")
 
-          has_admob = any(
-              m.get(ns + "name") == "com.google.android.gms.ads.APPLICATION_ID"
-              for m in app.findall("meta-data")
-          )
-          if not has_admob:
+          updated_meta = False
+          for m in app.findall("meta-data"):
+              if m.get(ns + "name") == "com.google.android.gms.ads.APPLICATION_ID":
+                  m.set(ns + "value", app_id)
+                  updated_meta = True
+          if not updated_meta:
               meta = ET.SubElement(app, "meta-data")
               meta.set(ns + "name", "com.google.android.gms.ads.APPLICATION_ID")
-              meta.set(ns + "value", "ca-app-pub-43198063387550587~4999740182")
+              meta.set(ns + "value", app_id)
 
           existing_perms = {p.get(ns + "name") for p in root.findall("uses-permission")}
           for perm in [
@@ -99,7 +121,7 @@ jobs:
                   el.set(ns + "name", perm)
 
           tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
-          print("Manifest and icons updated successfully!")
+          print("Manifest, SDK versions, and icons updated successfully!")
           EOF
 
       - name: Build Release APK
