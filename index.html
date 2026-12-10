@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d13" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>ZEROXHSN Ball Sort Pro v8</title>
+  <title>ZEROXHSN Ball Sort Pro v0.1</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <style>
@@ -1312,10 +1312,10 @@
 
   <script>
     // =========================================================
-    // PRODUCTION CONFIGURATION (ZEROXHSN)
+    // PRODUCTION CONFIGURATION (ZEROXHSN v0.1)
     // =========================================================
-    const ADMOB_APP_ID = "ca-app-pub-43198063387550587~4999740182";
-    const ADMOB_REWARDED_ID = "ca-app-pub-43198063387550587/6065409643";
+    const ADMOB_APP_ID = "ca-app-pub-4319806338755058~4999740182";
+    const ADMOB_REWARDED_ID = "ca-app-pub-4319806338755058/6065409643";
     const PRIVACY_POLICY_URL = "https://zeroxhsnlegal.blogspot.com/p/privacy-policy-zeroxhsn-ball-sort-pro.html";
 
     const BALL_COLORS = [
@@ -1365,7 +1365,6 @@
       { id: "ads3",   title: "Ad Supporter VIP",  desc: "Watch 3 Rewarded Ads",    reward: 40, check: s => s.adsWatched >= 3 }
     ];
 
-    // All Apps set to COMING SOON until published — paste URL inside url: "" when live!
     const MORE_APPS = [
       { name: "HSN Ai Prompt", desc: "Viral AI Photo & Video Prompts Hub",  badge: "COMING SOON", url: "" },
       { name: "Nimaz Guide",   desc: "Complete Offline Prayer & Wudu Guide", badge: "COMING SOON", url: "" },
@@ -1373,7 +1372,7 @@
     ];
 
     const TUBE_CAPACITY = 5;
-    const STORAGE_KEY = "zeroxhsn_ball_sort_v8_final";
+    const STORAGE_KEY = "zeroxhsn_ball_sort_v01";
 
     const COST_TUBE = 80;
     const COST_HINT = 60;
@@ -1462,43 +1461,34 @@
     }
 
     // =========================================================
-    // NATIVE NOTIFICATIONS (Daily Reminders + FCM Push Ready)
+    // SAFE NATIVE NOTIFICATIONS (Never Crashes on Launch)
     // =========================================================
     async function initNativeNotifications() {
       try {
         const cap = window.Capacitor;
-        if (!cap || !cap.Plugins) return;
+        if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return;
+        if (!cap.Plugins || !cap.Plugins.LocalNotifications || !state.notificationsOn) return;
 
-        if (cap.Plugins.LocalNotifications && state.notificationsOn) {
-          const LN = cap.Plugins.LocalNotifications;
-          const perm = await LN.requestPermissions();
-          if (perm && perm.display === "granted") {
-            await LN.cancel({ notifications: [{ id: 1001 }] });
-            await LN.schedule({
-              notifications: [
-                {
-                  id: 1001,
-                  title: "⚡ ZEROXHSN Ball Sort Pro",
-                  body: "🎁 Your Daily Coins & Lucky Spin are ready! Tap to play.",
-                  schedule: { every: "day", allowWhileIdle: true }
-                }
-              ]
-            });
-          }
-        }
-
-        if (cap.Plugins.PushNotifications && state.notificationsOn) {
-          const PN = cap.Plugins.PushNotifications;
-          const pPerm = await PN.requestPermissions();
-          if (pPerm && pPerm.receive === "granted") {
-            await PN.register();
-          }
+        const LN = cap.Plugins.LocalNotifications;
+        const perm = await LN.requestPermissions();
+        if (perm && perm.display === "granted") {
+          await LN.cancel({ notifications: [{ id: 1001 }] });
+          await LN.schedule({
+            notifications: [
+              {
+                id: 1001,
+                title: "⚡ ZEROXHSN Ball Sort Pro",
+                body: "🎁 Your Daily Coins & Lucky Spin are ready! Tap to play.",
+                schedule: { every: "day", allowWhileIdle: true }
+              }
+            ]
+          });
         }
       } catch (e) {}
     }
 
     // =========================================================
-    // REAL CAPACITOR ADMOB BRIDGE + BROWSER FALLBACK
+    // SAFE CAPACITOR ADMOB BRIDGE + BROWSER FALLBACK
     // =========================================================
     let pendingAdCallback = null;
     let adSimTimer = null;
@@ -1507,7 +1497,9 @@
 
     async function initNativeAdMob() {
       try {
-        const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+        const cap = window.Capacitor;
+        if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return;
+        const AdMob = cap.Plugins && cap.Plugins.AdMob;
         if (!AdMob) return;
         await AdMob.initialize({ initializeForTesting: false });
         nativeAdMobReady = true;
@@ -1533,8 +1525,10 @@
       pendingAdCallback = onReward;
       isAdOpen = true;
 
-      // 1. Native Capacitor AdMob Plugin (Production APK)
-      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      const cap = window.Capacitor;
+      const isNative = cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform();
+      const AdMob = isNative && cap.Plugins && cap.Plugins.AdMob;
+
       if (AdMob) {
         try {
           showToast("Loading Rewarded Ad...");
@@ -1551,24 +1545,22 @@
             pendingAdCallback = null;
             showToast("Watch full ad to claim reward!");
           }
-          // Preload next ad silently
           AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID }).catch(() => {});
           return;
         } catch (err) {
           isAdOpen = false;
           pendingAdCallback = null;
-          showToast("Ad not ready yet. Check internet or try again!");
+          showToast("Ad loading... check internet & try again!");
           return;
         }
       }
 
-      // 2. Custom Android WebView Bridge (if wrapped manually)
       if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === "function") {
         window.AndroidAds.showRewardedAd(placement);
         return;
       }
 
-      // 3. Browser / Termux Local Preview Simulator
+      // Browser / Local Preview Simulator
       document.getElementById("ad-modal-title").textContent = titleText;
       const fill = document.getElementById("ad-progress-fill");
       const countEl = document.getElementById("ad-countdown");
@@ -2537,7 +2529,6 @@
       hubContent.scrollTop = 0;
 
       if (tabName === "custom") {
-        // 1. Tube Skin Switcher
         const tubeRow = document.createElement("div");
         tubeRow.className = "hub-item";
         tubeRow.innerHTML = `
@@ -2559,7 +2550,6 @@
         tubeRow.appendChild(tubeBtn);
         hubContent.appendChild(tubeRow);
 
-        // 2. Ball Render Style Switcher
         const ballRow = document.createElement("div");
         ballRow.className = "hub-item";
         ballRow.innerHTML = `
@@ -2581,7 +2571,6 @@
         ballRow.appendChild(bBtn);
         hubContent.appendChild(ballRow);
 
-        // 3. Arena Background Theme Switcher
         const themeRow = document.createElement("div");
         themeRow.className = "hub-item";
         themeRow.innerHTML = `
@@ -2603,7 +2592,6 @@
         themeRow.appendChild(tBtn);
         hubContent.appendChild(themeRow);
 
-        // 4. Sound & Vibration Toggles
         const audioRow = document.createElement("div");
         audioRow.className = "hub-item";
         audioRow.innerHTML = `
@@ -2625,7 +2613,6 @@
         audioRow.appendChild(sBtn);
         hubContent.appendChild(audioRow);
 
-        // 5. Daily & Push Notifications Toggle
         const notifRow = document.createElement("div");
         notifRow.className = "hub-item";
         notifRow.innerHTML = `
@@ -2686,7 +2673,6 @@
           hubContent.appendChild(row);
         });
       } else {
-        // Apps & Legal Info
         MORE_APPS.forEach(app => {
           const row = document.createElement("div");
           row.className = "hub-item clickable";
@@ -2712,7 +2698,6 @@
           hubContent.appendChild(row);
         });
 
-        // Official Privacy Policy Row
         const policyRow = document.createElement("div");
         policyRow.className = "hub-item clickable";
         policyRow.innerHTML = `
@@ -2730,7 +2715,7 @@
 
         const footer = document.createElement("div");
         footer.className = "studio-footer";
-        footer.innerHTML = `<strong>ZEROXHSN Studio (HSNッ)</strong> • v8.0 Pro Release<br/>AdMob & Push Notifications Ready • All rights reserved`;
+        footer.innerHTML = `<strong>ZEROXHSN Studio (HSNッ)</strong> • v0.1 Release<br/>AdMob & Offline Ready • All rights reserved`;
         hubContent.appendChild(footer);
       }
     }

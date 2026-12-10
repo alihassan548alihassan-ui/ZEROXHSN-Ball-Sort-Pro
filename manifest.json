@@ -1,6 +1,7 @@
 {
   "name": "ZEROXHSN Ball Sort Pro",
   "short_name": "Ball Sort Pro",
+  "version": "0.1",
   "description": "Studio-Grade 5-Ball Sort Puzzle with Glowing Golden & Crystal Tubes, Speed Timer, Daily Rewards & Rank Progression by ZEROXHSN (HSNッ)",
   "start_url": "./index.html",
   "display": "standalone",
