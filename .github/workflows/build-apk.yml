@@ -42,34 +42,68 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Configure AdMob App ID, Permissions & 512x512 Icon
+      - name: Configure AdMob App ID, Permissions & Crisp App Icons
         run: |
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
-          for dir in android/app/src/main/res/mipmap-*; do
-            cp icon-512.png "$dir/ic_launcher.png"
-            cp icon-512.png "$dir/ic_launcher_round.png"
-            cp icon-512.png "$dir/ic_launcher_foreground.png"
-          done
-          python3 -c '
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              xml = f.read()
-          if "android:screenOrientation" not in xml:
-              xml = xml.replace("android:name=\".MainActivity\"", "android:name=\".MainActivity\" android:screenOrientation=\"portrait\"")
-          admob_meta = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-43198063387550587~4999740182\" />"
-          if "com.google.android.gms.ads.APPLICATION_ID" not in xml:
-              xml = xml.replace("</application>", "    " + admob_meta + "\n    </application>")
-          perms = [
-              "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />",
-              "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />",
-              "<uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />"
-          ]
-          for p in perms:
-              if p not in xml:
-                  xml = xml.replace("</manifest>", "    " + p + "\n</manifest>")
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(xml)
-          '
+          pip install pillow
+          python3 - << 'EOF'
+          import os, glob, xml.etree.ElementTree as ET
+          from PIL import Image
+
+          # 1. Remove adaptive XML icons and generate crisp PNG icons for every density
+          for f in glob.glob("android/app/src/main/res/mipmap-anydpi*/*.xml"):
+              os.remove(f)
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          src = Image.open("icon-512.png").convert("RGBA")
+          for folder, px in sizes.items():
+              out_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((px, px), Image.Resampling.LANCZOS)
+              resized.save(f"{out_dir}/ic_launcher.png")
+              resized.save(f"{out_dir}/ic_launcher_round.png")
+              resized.save(f"{out_dir}/ic_launcher_foreground.png")
+
+          # 2. Properly inject AdMob APPLICATION_ID, Portrait lock, and Permissions into AndroidManifest.xml
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+
+          app = root.find("application")
+          for act in app.findall("activity"):
+              if act.get(ns + "name", "").endswith("MainActivity"):
+                  act.set(ns + "screenOrientation", "portrait")
+
+          has_admob = any(
+              m.get(ns + "name") == "com.google.android.gms.ads.APPLICATION_ID"
+              for m in app.findall("meta-data")
+          )
+          if not has_admob:
+              meta = ET.SubElement(app, "meta-data")
+              meta.set(ns + "name", "com.google.android.gms.ads.APPLICATION_ID")
+              meta.set(ns + "value", "ca-app-pub-43198063387550587~4999740182")
+
+          existing_perms = {p.get(ns + "name") for p in root.findall("uses-permission")}
+          for perm in [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+              "android.permission.POST_NOTIFICATIONS",
+              "com.google.android.gms.permission.AD_ID",
+          ]:
+              if perm not in existing_perms:
+                  el = ET.SubElement(root, "uses-permission")
+                  el.set(ns + "name", perm)
+
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          print("Manifest and icons updated successfully!")
+          EOF
 
       - name: Build Release APK
         run: |
@@ -77,25 +111,25 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Sign & Zipalign with hsn-release.jks
+      - name: Sign & Zipalign with ballsort-release.jks
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > hsn-release.jks
+          echo "$KEYSTORE_BASE64" | base64 -d > ballsort-release.jks
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
-            --ks hsn-release.jks \
+            --ks ballsort-release.jks \
             --ks-key-alias hsn-key \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
             --out ZEROXHSN-Ball-Sort-Pro-v8-signed.apk \
             aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose ZEROXHSN-Ball-Sort-Pro-v8-signed.apk
-          rm -f hsn-release.jks
+          rm -f ballsort-release.jks
 
       - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
