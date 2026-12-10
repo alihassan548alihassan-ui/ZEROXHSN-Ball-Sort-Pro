@@ -46,7 +46,6 @@ jobs:
           import os, re, glob
           from PIL import Image
 
-          # 1. Generate crisp PNG icons for all screen densities
           for f in glob.glob("android/app/src/main/res/mipmap-anydpi*/*.xml"):
               os.remove(f)
 
@@ -66,14 +65,12 @@ jobs:
               resized.save(f"{out_dir}/ic_launcher_round.png")
               resized.save(f"{out_dir}/ic_launcher_foreground.png")
 
-          # 2. Set versionCode 2 and versionName "0.1" in build.gradle
           gradle_path = "android/app/build.gradle"
           gtxt = open(gradle_path, "r", encoding="utf-8").read()
           gtxt = re.sub(r"versionCode\s+\d+", "versionCode 2", gtxt)
           gtxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "0.1"', gtxt)
           open(gradle_path, "w", encoding="utf-8").write(gtxt)
 
-          # 3. Safe string injection of valid 16-digit AdMob App ID in AndroidManifest.xml
           app_id = "ca-app-pub-4319806338755058~4999740182"
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           xml = open(manifest_path, "r", encoding="utf-8").read()
