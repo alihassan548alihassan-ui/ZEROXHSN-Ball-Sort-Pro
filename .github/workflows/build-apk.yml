@@ -1,4 +1,4 @@
-name: Build Signed APK (ZEROXHSN Ball Sort Pro)
+name: Build Signed APK (ZEROXHSN Ball Sort Pro v0.1)
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Wrap v8 Game with Capacitor, AdMob & Notifications
+      - name: Wrap Game v0.1 with Capacitor & AdMob
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/local-notifications@6
@@ -39,14 +39,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure AdMob App ID, SDK Versions & Crisp App Icons
+      - name: Configure Version 0.1, Valid AdMob ID & Crisp Icons
         run: |
           pip install pillow
           python3 - << 'EOF'
-          import os, re, glob, xml.etree.ElementTree as ET
+          import os, re, glob
           from PIL import Image
 
-          # 1. Generate crisp PNG icons for every screen density
+          # 1. Generate crisp PNG icons for all screen densities
           for f in glob.glob("android/app/src/main/res/mipmap-anydpi*/*.xml"):
               os.remove(f)
 
@@ -66,62 +66,24 @@ jobs:
               resized.save(f"{out_dir}/ic_launcher_round.png")
               resized.save(f"{out_dir}/ic_launcher_foreground.png")
 
-          # 2. Find valid 16-digit AdMob App ID from repo files or use valid fallback
-          app_id = "ca-app-pub-3940256099942544~3347511713"
-          for fname in ["AD_BRIDGE_GUIDE.txt", "index.html", "README.txt"]:
-              if os.path.exists(fname):
-                  txt = open(fname, "r", encoding="utf-8", errors="ignore").read()
-                  m = re.search(r"ca-app-pub-\d{16}~\d{10}", txt)
-                  if m:
-                      app_id = m.group(0)
-                      break
-          print("Using valid AdMob App ID:", app_id)
+          # 2. Set versionCode 2 and versionName "0.1" in build.gradle
+          gradle_path = "android/app/build.gradle"
+          gtxt = open(gradle_path, "r", encoding="utf-8").read()
+          gtxt = re.sub(r"versionCode\s+\d+", "versionCode 2", gtxt)
+          gtxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "0.1"', gtxt)
+          open(gradle_path, "w", encoding="utf-8").write(gtxt)
 
-          # 3. Ensure Android 14 compatible Play Services Ads version in variables.gradle
-          vars_path = "android/variables.gradle"
-          if os.path.exists(vars_path):
-              vtxt = open(vars_path, "r", encoding="utf-8").read()
-              if "playServicesAdsVersion" in vtxt:
-                  vtxt = re.sub(r"playServicesAdsVersion\s*=\s*['\"][^'\"]+['\"]", "playServicesAdsVersion = '23.3.0'", vtxt)
-              else:
-                  vtxt = vtxt.replace("ext {", "ext {\n    playServicesAdsVersion = '23.3.0'")
-              open(vars_path, "w", encoding="utf-8").write(vtxt)
-
-          # 4. Inject valid AdMob APPLICATION_ID, Portrait lock, and Permissions into AndroidManifest.xml
+          # 3. Safe string injection of valid 16-digit AdMob App ID in AndroidManifest.xml
+          app_id = "ca-app-pub-4319806338755058~4999740182"
           manifest_path = "android/app/src/main/AndroidManifest.xml"
-          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
-          tree = ET.parse(manifest_path)
-          root = tree.getroot()
-          ns = "{http://schemas.android.com/apk/res/android}"
-
-          app = root.find("application")
-          for act in app.findall("activity"):
-              if act.get(ns + "name", "").endswith("MainActivity"):
-                  act.set(ns + "screenOrientation", "portrait")
-
-          updated_meta = False
-          for m in app.findall("meta-data"):
-              if m.get(ns + "name") == "com.google.android.gms.ads.APPLICATION_ID":
-                  m.set(ns + "value", app_id)
-                  updated_meta = True
-          if not updated_meta:
-              meta = ET.SubElement(app, "meta-data")
-              meta.set(ns + "name", "com.google.android.gms.ads.APPLICATION_ID")
-              meta.set(ns + "value", app_id)
-
-          existing_perms = {p.get(ns + "name") for p in root.findall("uses-permission")}
-          for perm in [
-              "android.permission.INTERNET",
-              "android.permission.ACCESS_NETWORK_STATE",
-              "android.permission.POST_NOTIFICATIONS",
-              "com.google.android.gms.permission.AD_ID",
-          ]:
-              if perm not in existing_perms:
-                  el = ET.SubElement(root, "uses-permission")
-                  el.set(ns + "name", perm)
-
-          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
-          print("Manifest, SDK versions, and icons updated successfully!")
+          xml = open(manifest_path, "r", encoding="utf-8").read()
+          if "android:screenOrientation" not in xml:
+              xml = xml.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
+          meta_tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in xml:
+              xml = xml.replace("</application>", f"        {meta_tag}\n    </application>")
+          open(manifest_path, "w", encoding="utf-8").write(xml)
+          print("Configured v0.1 cleanly!")
           EOF
 
       - name: Build Release APK
@@ -145,14 +107,14 @@ jobs:
             --ks-key-alias hsn-key \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
-            --out ZEROXHSN-Ball-Sort-Pro-v8-signed.apk \
+            --out ZEROXHSN-Ball-Sort-Pro-v0.1-signed.apk \
             aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose ZEROXHSN-Ball-Sort-Pro-v8-signed.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose ZEROXHSN-Ball-Sort-Pro-v0.1-signed.apk
           rm -f ballsort-release.jks
 
       - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZEROXHSN-Ball-Sort-Pro-v8-signed
-          path: ZEROXHSN-Ball-Sort-Pro-v8-signed.apk
+          name: ZEROXHSN-Ball-Sort-Pro-v0.1-signed
+          path: ZEROXHSN-Ball-Sort-Pro-v0.1-signed.apk
           
