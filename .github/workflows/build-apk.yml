@@ -1,0 +1,103 @@
+name: Build Signed APK (ZEROXHSN Ball Sort Pro)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-release-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Game Files
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Wrap v8 Game with Capacitor, AdMob & Notifications
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/local-notifications@6 @capacitor/push-notifications@6
+          mkdir -p www
+          cp index.html icon-512.png manifest.json www/
+          npx cap init "ZEROXHSN Ball Sort Pro" "com.zeroxhsn.ballsortpro" --web-dir www
+          npx cap add android
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+          fi
+          npx cap sync android
+
+      - name: Configure AdMob App ID, Permissions & 512x512 Icon
+        run: |
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+          for dir in android/app/src/main/res/mipmap-*; do
+            cp icon-512.png "$dir/ic_launcher.png"
+            cp icon-512.png "$dir/ic_launcher_round.png"
+            cp icon-512.png "$dir/ic_launcher_foreground.png"
+          done
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+          if "android:screenOrientation" not in xml:
+              xml = xml.replace("android:name=\".MainActivity\"", "android:name=\".MainActivity\" android:screenOrientation=\"portrait\"")
+          admob_meta = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-43198063387550587~4999740182\" />"
+          if "com.google.android.gms.ads.APPLICATION_ID" not in xml:
+              xml = xml.replace("</application>", "    " + admob_meta + "\n    </application>")
+          perms = [
+              "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />",
+              "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />",
+              "<uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />"
+          ]
+          for p in perms:
+              if p not in xml:
+                  xml = xml.replace("</manifest>", "    " + p + "\n</manifest>")
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          '
+
+      - name: Build Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Sign & Zipalign with hsn-release.jks
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > hsn-release.jks
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks hsn-release.jks \
+            --ks-key-alias hsn-key \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out ZEROXHSN-Ball-Sort-Pro-v8-signed.apk \
+            aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose ZEROXHSN-Ball-Sort-Pro-v8-signed.apk
+          rm -f hsn-release.jks
+
+      - name: Upload Signed Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZEROXHSN-Ball-Sort-Pro-v8-signed
+          path: ZEROXHSN-Ball-Sort-Pro-v8-signed.apk
+          
