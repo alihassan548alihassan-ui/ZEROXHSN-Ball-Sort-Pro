@@ -29,17 +29,17 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Wrap Game v0.1 with Capacitor & AdMob
+      - name: Wrap Game v0.1 with Capacitor & Monetag Browser Bridge
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/local-notifications@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/browser@6 @capacitor/local-notifications@6
           mkdir -p www
           cp index.html icon-512.png manifest.json www/
           npx cap init "ZEROXHSN Ball Sort Pro" "com.zeroxhsn.ballsortpro" --web-dir www
           npx cap add android
           npx cap sync android
 
-      - name: Configure Version 0.1, Valid AdMob ID & Crisp Icons
+      - name: Configure Version 0.1 & Crisp Icons
         run: |
           pip install pillow
           python3 - << 'EOF'
@@ -67,20 +67,16 @@ jobs:
 
           gradle_path = "android/app/build.gradle"
           gtxt = open(gradle_path, "r", encoding="utf-8").read()
-          gtxt = re.sub(r"versionCode\s+\d+", "versionCode 2", gtxt)
+          gtxt = re.sub(r"versionCode\s+\d+", "versionCode 3", gtxt)
           gtxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "0.1"', gtxt)
           open(gradle_path, "w", encoding="utf-8").write(gtxt)
 
-          app_id = "ca-app-pub-4319806338755058~4999740182"
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           xml = open(manifest_path, "r", encoding="utf-8").read()
           if "android:screenOrientation" not in xml:
               xml = xml.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
-          meta_tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />'
-          if "com.google.android.gms.ads.APPLICATION_ID" not in xml:
-              xml = xml.replace("</application>", f"        {meta_tag}\n    </application>")
           open(manifest_path, "w", encoding="utf-8").write(xml)
-          print("Configured v0.1 cleanly!")
+          print("Configured v0.1 (versionCode 3) cleanly!")
           EOF
 
       - name: Build Release APK
