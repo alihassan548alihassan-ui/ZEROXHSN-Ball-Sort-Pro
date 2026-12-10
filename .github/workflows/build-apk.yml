@@ -32,14 +32,11 @@ jobs:
       - name: Wrap v8 Game with Capacitor, AdMob & Notifications
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/local-notifications@6 @capacitor/push-notifications@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/local-notifications@6
           mkdir -p www
           cp index.html icon-512.png manifest.json www/
           npx cap init "ZEROXHSN Ball Sort Pro" "com.zeroxhsn.ballsortpro" --web-dir www
           npx cap add android
-          if [ -f "google-services.json" ]; then
-            cp google-services.json android/app/google-services.json
-          fi
           npx cap sync android
 
       - name: Configure AdMob App ID, Permissions & Crisp App Icons
@@ -49,7 +46,7 @@ jobs:
           import os, glob, xml.etree.ElementTree as ET
           from PIL import Image
 
-          # 1. Remove adaptive XML icons and generate crisp PNG icons for every density
+          # 1. Generate crisp PNG icons for every screen density
           for f in glob.glob("android/app/src/main/res/mipmap-anydpi*/*.xml"):
               os.remove(f)
 
@@ -69,7 +66,7 @@ jobs:
               resized.save(f"{out_dir}/ic_launcher_round.png")
               resized.save(f"{out_dir}/ic_launcher_foreground.png")
 
-          # 2. Properly inject AdMob APPLICATION_ID, Portrait lock, and Permissions into AndroidManifest.xml
+          # 2. Inject AdMob APPLICATION_ID, Portrait lock, and Permissions into AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree = ET.parse(manifest_path)
