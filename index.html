@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>ZEROXHSN Ball Sort Pro v8</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <style>
+    :root {
+      --bg-primary: #0a0c12;
+      --bg-secondary: #1b150e;
+      --surface: rgba(22, 24, 34, 0.94);
+      --surface-elevated: rgba(32, 35, 48, 0.96);
+      --surface-border: rgba(251, 191, 36, 0.24);
+      --accent: #f59e0b;
+      --accent-orange: #ff6b00;
+      --accent-glow: rgba(245, 158, 11, 0.45);
+      --ad-green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body.theme-crystal {
+      --bg-primary: #060c18;
+      --bg-secondary: #0f2142;
+      --surface: rgba(14, 26, 50, 0.94);
+      --surface-elevated: rgba(22, 40, 74, 0.96);
+      --surface-border: rgba(56, 189, 248, 0.28);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.45);
+    }
+
+    body.theme-emerald {
+      --bg-primary: #05110d;
+      --bg-secondary: #0d2920;
+      --surface: rgba(13, 36, 29, 0.94);
+      --surface-elevated: rgba(20, 52, 42, 0.96);
+      --surface-border: rgba(16, 185, 129, 0.28);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.45);
+    }
+
+    body.theme-obsidian {
+      --bg-primary: #090612;
+      --bg-secondary: #1e1035;
+      --surface: rgba(24, 16, 42, 0.94);
+      --surface-elevated: rgba(36, 24, 62, 0.96);
+      --surface-border: rgba(168, 85, 247, 0.3);
+      --accent: #c084fc;
+      --accent-glow: rgba(168, 85, 247, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-secondary) 0%, var(--bg-primary) 78%);
+      background-color: #0a0c12;
+      color: var(--text-main);
+      touch-action: manipulation;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 6px) 10px env(safe-area-inset-bottom, 8px);
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 0 4px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      padding: 4px 8px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+    }
+
+    .bolt {
+      font-size: 16px;
+      filter: drop-shadow(0 0 8px var(--accent-orange));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+    }
+
+    .brand-rank {
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fde68a;
+    }
+
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-btn, .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .pill-btn:active, .icon-btn:active, .dock-btn:active {
+      transform: scale(0.92);
+    }
+
+    .level-pill {
+      padding: 0 7px;
+      gap: 3px;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .pill-label {
+      font-size: 8.5px;
+      color: var(--accent);
+    }
+
+    .coin-pill {
+      padding: 0 7px;
+      gap: 3px;
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .ad-mini-badge {
+      background: var(--ad-green);
+      color: #fff;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 2px 4px;
+      border-radius: 5px;
+      margin-left: 1px;
+    }
+
+    .icon-btn {
+      width: 29px;
+      font-size: 13px;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid #0b0d13;
+      animation: pulseDot 1.2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+
+    /* Speed Timer & Star Performance Bar */
+    .timer-strip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: 11px;
+      padding: 5px 9px;
+      margin-bottom: 3px;
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .timer-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-clock.danger {
+      color: #ef4444;
+      animation: blinkDanger 0.5s infinite alternate;
+    }
+
+    @keyframes blinkDanger {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .live-stars {
+      color: #fbbf24;
+      letter-spacing: 2px;
+      font-size: 11px;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #fbbf24);
+      border-radius: 999px;
+      transition: width 0.25s linear, background 0.3s ease;
+    }
+
+    .timer-fill.low {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+    }
+
+    .mode-chip {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Sub Info Bar */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-chip strong {
+      color: var(--text-main);
+    }
+
+    .center-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .level-tag {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .combo-tag {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      animation: popIn 0.2s ease-out;
+    }
+
+    /* Board Container */
+    .board-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px 2px 4px;
+      position: relative;
+    }
+
+    .tubes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 14px 9px;
+      width: 100%;
+    }
+
+    .tube-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      padding-top: 34px;
+    }
+
+    /* Glowing Golden / Crystal / Obsidian Tubes */
+    .tube {
+      width: var(--tube-w, 46px);
+      height: var(--tube-h, 214px);
+      background: linear-gradient(
+        105deg,
+        rgba(255, 248, 220, 0.22) 0%,
+        rgba(186, 230, 253, 0.08) 28%,
+        rgba(255, 255, 255, 0.02) 55%,
+        rgba(251, 191, 36, 0.16) 88%,
+        rgba(255, 236, 179, 0.28) 100%
+      );
+      border: 2.5px solid #fbbf24;
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      padding: 6px 0;
+      gap: 3px;
+      box-shadow:
+        0 0 14px rgba(251, 191, 36, 0.34),
+        inset 0 0 14px rgba(251, 191, 36, 0.16),
+        inset 0 -12px 20px rgba(0, 0, 0, 0.5),
+        0 10px 22px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s ease;
+    }
+
+    .tube::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      right: -5px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b45309, #fde68a 35%, #f59e0b 65%, #fef3c7);
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+    }
+
+    .tube::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 5px;
+      bottom: 16px;
+      width: 3.5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(186, 230, 253, 0.28) 50%,
+        rgba(251, 191, 36, 0.15) 100%
+      );
+      pointer-events: none;
+    }
+
+    .tube-base {
+      width: calc(var(--tube-w, 46px) * 0.76);
+      height: 5px;
+      margin-top: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.65), transparent);
+      box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35);
+    }
+
+    .tube.style-crystal {
+      border-color: #7dd3fc;
+      background: linear-gradient(
+        105deg,
+        rgba(224, 242, 254, 0.26) 0%,
+        rgba(56, 189, 248, 0.08) 35%,
+        rgba(255, 255, 255, 0.03) 65%,
+        rgba(186, 230, 253, 0.25) 100%
+      );
+      box-shadow:
+        0 0 16px rgba(56, 189, 248, 0.38),
+        inset 0 0 16px rgba(186, 230, 253, 0.22),
+        0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .tube.style-crystal::before {
+      background: linear-gradient(90deg, #0284c7, #e0f2fe 40%, #38bdf8 70%, #f0f9ff);
+      border-color: #bae6fd;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+
+    .tube.style-crystal + .tube-base {
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.7), transparent);
+    }
+
+    .tube.style-obsidian {
+      border-color: #c084fc;
+      background: linear-gradient(
+        105deg,
+        rgba(216, 180, 254, 0.22) 0%,
+        rgba(147, 51, 234, 0.08) 40%,
+        rgba(244, 114, 182, 0.22) 100%
+      );
+      box-shadow:
+        0 0 16px rgba(192, 132, 252, 0.38),
+        inset 0 0 16px rgba(192, 132, 252, 0.2),
+        0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .tube.style-obsidian::before {
+      background: linear-gradient(90deg, #7e22ce, #f3e8ff 45%, #ec4899 85%);
+      border-color: #e9d5ff;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.7);
+    }
+
+    .tube.style-obsidian + .tube-base {
+      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.7), transparent);
+    }
+
+    .tube-wrapper.selected .tube {
+      border-color: #ff6b00;
+      box-shadow:
+        0 0 24px rgba(255, 107, 0, 0.8),
+        inset 0 0 18px rgba(255, 165, 0, 0.35);
+    }
+
+    .tube-wrapper.hint-from .tube {
+      border-color: #fde047;
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.9);
+      animation: pulseHint 0.75s infinite alternate;
+    }
+
+    .tube-wrapper.hint-to .tube {
+      border-color: #10b981;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.9);
+      animation: pulseHint 0.75s infinite alternate;
+    }
+
+    @keyframes pulseHint {
+      from { transform: translateY(0); }
+      to { transform: translateY(-6px); }
+    }
+
+    .tube.solved {
+      border-color: #10b981;
+      box-shadow:
+        0 0 24px rgba(16, 185, 129, 0.6),
+        inset 0 0 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .solved-check {
+      position: absolute;
+      top: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #34d399;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .float-callout {
+      position: fixed;
+      pointer-events: none;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 12px rgba(251, 191, 36, 0.8);
+      z-index: 45;
+      animation: floatUpFade 0.95s ease-out forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+      20% { transform: translate(-50%, -10px) scale(1.1); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(0.95); opacity: 0; }
+    }
+
+    .ball {
+      width: var(--ball-size, 34px);
+      height: var(--ball-size, 34px);
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--ball-size, 34px) * 0.5);
+      box-shadow:
+        inset -4px -5px 9px rgba(0, 0, 0, 0.48),
+        inset 3px 3px 7px rgba(255, 255, 255, 0.55),
+        0 2px 5px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ball::after {
+      content: "";
+      position: absolute;
+      top: 15%;
+      left: 19%;
+      width: 34%;
+      height: 20%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.7);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .ball.skin-neon {
+      background: #10141f !important;
+      border: 2.5px solid var(--neon-c, #fbbf24);
+      box-shadow: 0 0 10px var(--neon-c, #fbbf24), inset 0 0 8px var(--neon-c, #fbbf24);
+      color: var(--neon-c, #fbbf24);
+      font-size: calc(var(--ball-size, 34px) * 0.42);
+      font-weight: 900;
+    }
+
+    .ball.skin-neon::after {
+      display: none;
+    }
+
+    .ball.skin-pearl {
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset -3px -4px 8px rgba(0, 0, 0, 0.35),
+        inset 4px 4px 10px rgba(255, 255, 255, 0.85),
+        0 0 8px rgba(255, 255, 255, 0.25);
+    }
+
+    .ball.lifted {
+      transform: translateY(-38px) scale(1.07);
+      z-index: 10;
+      box-shadow:
+        inset -4px -5px 9px rgba(0, 0, 0, 0.4),
+        inset 3px 4px 8px rgba(255, 255, 255, 0.6),
+        0 12px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .ball.drop-anim {
+      animation: ballDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes ballDrop {
+      0% { transform: translateY(-38px) scale(1.05); }
+      75% { transform: translateY(2px) scale(0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Bottom Dock */
+    .action-dock {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 5px 0 3px;
+    }
+
+    .dock-btn {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-btn.ad-ready {
+      border-color: var(--ad-green);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.24), rgba(16, 185, 129, 0.06));
+    }
+
+    .dock-icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .dock-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ad-ready .dock-label {
+      color: #6ee7b7;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 18, 26, 0.96);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 75;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 385px;
+      background: #131723;
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      border-radius: 24px;
+      padding: 18px 15px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
+      animation: popIn 0.24s ease-out;
+    }
+
+    .win-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .win-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.15);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .modal-card h2 {
+      font-size: 21px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .win-stars {
+      font-size: 26px;
+      color: #fbbf24;
+      letter-spacing: 6px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.6);
+    }
+
+    .win-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .w-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .w-stat span {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .w-stat strong {
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .ad-cta {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      margin-bottom: 9px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #ff6b00);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+    }
+
+    .secondary-cta {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .ad-cta:active, .primary-cta:active {
+      transform: scale(0.97);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .close-modal {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .modal-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    /* Daily Gift Grid */
+    .daily-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+    }
+
+    .day-box.today {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.18);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+
+    .day-box.done {
+      opacity: 0.45;
+    }
+
+    .day-box:last-child {
+      grid-column: span 2;
+    }
+
+    /* Lucky Spin Wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 205px;
+      height: 205px;
+      margin: 6px auto 14px;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid #fbbf24;
+      z-index: 5;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #fbbf24;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.45);
+      background: conic-gradient(
+        #1e293b 0deg 60deg,
+        #0f766e 60deg 120deg,
+        #7c2d12 120deg 180deg,
+        #4c1d95 180deg 240deg,
+        #b45309 240deg 300deg,
+        #be123c 300deg 360deg
+      );
+      position: relative;
+      transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.2, 1);
+    }
+
+    .wheel-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      transform-origin: 0 0;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    }
+
+    .ad-progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.25s linear;
+    }
+
+    /* Levels Grid */
+    .levels-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .lvl-item {
+      aspect-ratio: 1;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .lvl-item.current {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.25);
+      color: var(--accent);
+    }
+
+    .lvl-item.locked {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Hub 3-Tab Layout */
+    .tab-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 8px 4px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .hub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 285px;
+      overflow-y: auto;
+      padding-top: 2px;
+      padding-bottom: 4px;
+      text-align: left;
+    }
+
+    .hub-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hub-item.clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .hub-item.clickable:active {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .hub-info h4 {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .hub-info p {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .coming-soon-badge {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde047;
+      white-space: nowrap;
+    }
+
+    .live-badge {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    .policy-badge {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .claim-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: none;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      background: var(--accent);
+      color: #000;
+    }
+
+    .claim-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    .studio-footer {
+      margin-top: 4px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px dashed rgba(251, 191, 36, 0.35);
+      text-align: center;
+      font-size: 10.5px;
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body class="theme-gold">
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="app">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="bolt">⚡</span>
+        <div class="brand-text">
+          <span class="brand-title">ZEROXHSN</span>
+          <span id="hud-rank" class="brand-rank">RANK: ROOKIE</span>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <button id="btn-levels" class="pill-btn level-pill" title="Select Level">
+          <span class="pill-label">LVL</span>
+          <span id="hud-level" class="pill-val">1</span>
+        </button>
+
+        <button id="btn-get-coins" class="pill-btn coin-pill" title="Watch Ad for +35 Coins">
+          <span>🪙</span>
+          <span id="hud-coins">10</span>
+          <span class="ad-mini-badge">+35 🎬</span>
+        </button>
+
+        <button id="btn-daily" class="icon-btn" title="Daily Bonus">
+          🎁
+          <span id="daily-dot" class="notif-dot"></span>
+        </button>
+
+        <button id="btn-spin" class="icon-btn" title="Lucky Spin Wheel">🎡</button>
+        <button id="btn-hub" class="icon-btn" title="ZEROXHSN Pro Hub">🚀</button>
+      </div>
+    </header>
+
+    <!-- Speed Timer & Live Star Rating Bar -->
+    <div class="timer-strip">
+      <div class="timer-top">
+        <span id="timer-display" class="timer-clock">⏱️ 01:05</span>
+        <span id="live-stars" class="live-stars">★★★</span>
+        <button id="btn-timer-mode" class="mode-chip" title="Switch Speed Challenge / Zen Mode">⚡ SPEED: ON</button>
+      </div>
+      <div class="timer-track">
+        <div id="timer-fill" class="timer-fill"></div>
+      </div>
+    </div>
+
+    <!-- Sub Info Bar -->
+    <div class="sub-bar">
+      <div class="stat-chip">Moves: <strong id="hud-moves">0</strong></div>
+      <div class="center-badges">
+        <div id="level-tag" class="level-tag">5-BALL INTRO</div>
+        <div id="combo-tag" class="combo-tag hidden">🔥 2x COMBO</div>
+      </div>
+      <div class="stat-chip">Solved: <strong id="hud-solved">0/3</strong></div>
+    </div>
+
+    <!-- Game Arena -->
+    <main id="board-container" class="board-container">
+      <div id="tubes-grid" class="tubes-grid"></div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Bottom Action Dock -->
+    <footer class="action-dock">
+      <button id="btn-restart" class="dock-btn">
+        <span class="dock-icon">↻</span>
+        <span class="dock-label">Restart</span>
+      </button>
+
+      <button id="btn-undo" class="dock-btn">
+        <span class="dock-icon">↶</span>
+        <span class="dock-label" id="undo-label">Undo (1)</span>
+      </button>
+
+      <button id="btn-hint" class="dock-btn ad-ready">
+        <span class="dock-icon">💡</span>
+        <span class="dock-label" id="hint-label">Hint 🎬</span>
+      </button>
+
+      <button id="btn-tube-style" class="dock-btn">
+        <span class="dock-icon">✨</span>
+        <span class="dock-label" id="tube-style-label">Gold Tube</span>
+      </button>
+
+      <button id="btn-add-tube" class="dock-btn ad-ready">
+        <span class="dock-icon">+🧪</span>
+        <span class="dock-label" id="add-tube-label">+Tube 🎬</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Victory Modal with 2X Rewarded Ad -->
+  <div id="modal-win" class="modal-backdrop hidden">
+    <div class="modal-card win-card">
+      <div class="win-badge">⚡ EXTREME STAGE CLEARED ⚡</div>
+      <h2 id="win-title">Level 1 Complete!</h2>
+      <div class="win-stars" id="win-stars">★★★</div>
+      <div class="win-stats">
+        <div class="w-stat">
+          <span>Moves</span>
+          <strong id="win-moves">0</strong>
+        </div>
+        <div class="w-stat">
+          <span>Time Left</span>
+          <strong id="win-time">45s</strong>
+        </div>
+        <div class="w-stat">
+          <span>Reward</span>
+          <strong id="win-reward">+8 🪙</strong>
+        </div>
+      </div>
+      <button id="btn-win-double" class="ad-cta">🎬 WATCH AD FOR 2X COINS</button>
+      <button id="btn-next-level" class="primary-cta">NEXT LEVEL ➔</button>
+    </div>
+  </div>
+
+  <!-- Speed Timer Out Modal -->
+  <div id="modal-timeout" class="modal-backdrop hidden">
+    <div class="modal-card win-card" style="border-color:#ef4444;">
+      <div class="win-badge" style="color:#fca5a5; background:rgba(239,68,68,0.18);">⏱️ TIME'S UP!</div>
+      <h2>Speed Timer Expired</h2>
+      <p class="modal-desc">Watch a quick Rewarded Ad to add <strong>+30 Seconds</strong> and finish this stage!</p>
+      <button id="btn-revive-time" class="ad-cta">🎬 WATCH AD (+30s TIME)</button>
+      <button id="btn-retry-timeout" class="secondary-cta">↻ Restart Level</button>
+    </div>
+  </div>
+
+  <!-- Daily Check-In Bonus Modal -->
+  <div id="modal-daily" class="modal-backdrop hidden">
+    <div class="modal-card win-card">
+      <div class="modal-header">
+        <h3>🎁 Daily Login Rewards</h3>
+        <button id="btn-close-daily" class="close-modal">✕</button>
+      </div>
+      <p class="modal-desc">Claim your daily streak bonus! Watch an ad to double today's gift.</p>
+      <div id="daily-grid" class="daily-grid"></div>
+      <button id="btn-claim-daily" class="primary-cta">CLAIM TODAY'S GIFT</button>
+    </div>
+  </div>
+
+  <!-- Rewarded Ad Modal (Browser Fallback) -->
+  <div id="modal-ad" class="modal-backdrop hidden">
+    <div class="modal-card win-card">
+      <div class="win-badge">🎬 SPONSORED REWARD AD</div>
+      <h2 id="ad-modal-title">Unlocking Reward...</h2>
+      <p class="modal-desc">Watch short sponsor video to claim your free reward!</p>
+      <div class="ad-progress-track">
+        <div id="ad-progress-fill" class="ad-progress-fill"></div>
+      </div>
+      <strong id="ad-countdown" style="font-size:13px; color:#34d399;">5s remaining...</strong>
+    </div>
+  </div>
+
+  <!-- Lucky Spin Wheel Modal -->
+  <div id="modal-spin" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎡 ZEROXHSN Lucky Spin</h3>
+        <button id="btn-close-spin" class="close-modal">✕</button>
+      </div>
+      <p class="modal-desc">Watch a Rewarded Ad to spin for Coins or Undos!</p>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div id="wheel-disc" class="wheel-disc">
+          <div class="wheel-label" style="transform: rotate(30deg) translate(28px, -6px);">+15 🪙</div>
+          <div class="wheel-label" style="transform: rotate(90deg) translate(28px, -6px);">+30 🪙</div>
+          <div class="wheel-label" style="transform: rotate(150deg) translate(26px, -6px);">+2 Undo</div>
+          <div class="wheel-label" style="transform: rotate(210deg) translate(28px, -6px);">+45 🪙</div>
+          <div class="wheel-label" style="transform: rotate(270deg) translate(28px, -6px);">+20 🪙</div>
+          <div class="wheel-label" style="transform: rotate(330deg) translate(22px, -6px);">+80 👑</div>
+        </div>
+      </div>
+      <button id="btn-spin-action" class="ad-cta">🎬 WATCH AD TO SPIN</button>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div id="modal-levels" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Select Stage (5-Ball)</h3>
+        <button id="btn-close-levels" class="close-modal">✕</button>
+      </div>
+      <p class="modal-desc">Extreme Hard 5-Ball Tubes • Crafted by <strong>HSNッ</strong></p>
+      <div id="levels-list" class="levels-list"></div>
+    </div>
+  </div>
+
+  <!-- 3-Tab ZEROXHSN Pro Hub Modal -->
+  <div id="modal-hub" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚡ ZEROXHSN Pro Hub</h3>
+        <button id="btn-close-hub" class="close-modal">✕</button>
+      </div>
+      <div class="tab-row-3">
+        <button id="tab-custom" class="tab-btn active">🎨 Customize</button>
+        <button id="tab-trophies" class="tab-btn">🏆 Trophies</button>
+        <button id="tab-apps" class="tab-btn">🚀 Apps & Info</button>
+      </div>
+      <div id="hub-content" class="hub-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // PRODUCTION CONFIGURATION (ZEROXHSN)
+    // =========================================================
+    const ADMOB_APP_ID = "ca-app-pub-43198063387550587~4999740182";
+    const ADMOB_REWARDED_ID = "ca-app-pub-43198063387550587/6065409643";
+    const PRIVACY_POLICY_URL = "https://zeroxhsnlegal.blogspot.com/p/privacy-policy-zeroxhsn-ball-sort-pro.html";
+
+    const BALL_COLORS = [
+      { id: "orange",  neon: "#ff6b00", bg: "radial-gradient(circle at 32% 28%, #ffb36b, #ff6b00 60%, #993800)" },
+      { id: "cyan",    neon: "#00d2ff", bg: "radial-gradient(circle at 32% 28%, #99f3ff, #00c4ff 60%, #005f80)" },
+      { id: "pink",    neon: "#ff2e7e", bg: "radial-gradient(circle at 32% 28%, #ff9ec2, #ff2e7e 60%, #8a0038)" },
+      { id: "emerald", neon: "#10d96b", bg: "radial-gradient(circle at 32% 28%, #9effc8, #10d96b 60%, #066330)" },
+      { id: "purple",  neon: "#a855f7", bg: "radial-gradient(circle at 32% 28%, #d8b4fe, #9333ea 60%, #4c1d95)" },
+      { id: "gold",    neon: "#fbbf24", bg: "radial-gradient(circle at 32% 28%, #fef08a, #eab308 60%, #713f12)" },
+      { id: "blue",    neon: "#3b82f6", bg: "radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 60%, #1e3a8a)" },
+      { id: "coral",   neon: "#ef4444", bg: "radial-gradient(circle at 32% 28%, #fca5a5, #ef4444 60%, #7f1d1d)" }
+    ];
+
+    const THEMES = [
+      { id: "theme-gold",     name: "Royal Charcoal Gold" },
+      { id: "theme-crystal",  name: "Deep Crystal Blue" },
+      { id: "theme-emerald",  name: "Emerald Vault" },
+      { id: "theme-obsidian", name: "Midnight Obsidian" }
+    ];
+
+    const TUBE_STYLES = [
+      { id: "gold",     label: "Gold Tube", name: "Glowing Royal Gold" },
+      { id: "crystal",  label: "Crystal",   name: "Faceted Ice Crystal" },
+      { id: "obsidian", label: "Obsidian",  name: "Obsidian Amethyst" }
+    ];
+
+    const BALL_SKINS = [
+      { id: "gloss", name: "3D Crystal Gloss" },
+      { id: "neon",  name: "Neon Energy Ring" },
+      { id: "pearl", name: "Royal Satin Pearl" }
+    ];
+
+    const DAILY_REWARDS = [
+      { day: 1, label: "+10 🪙", coins: 10, undos: 0 },
+      { day: 2, label: "+15 🪙", coins: 15, undos: 0 },
+      { day: 3, label: "+2 Undo", coins: 0, undos: 2 },
+      { day: 4, label: "+20 🪙", coins: 20, undos: 0 },
+      { day: 5, label: "+25 🪙", coins: 25, undos: 0 },
+      { day: 6, label: "+30 🪙", coins: 30, undos: 0 },
+      { day: 7, label: "+50 🪙 MEGA", coins: 50, undos: 1 }
+    ];
+
+    const TROPHIES = [
+      { id: "lvl2",   title: "Extreme Initiate",  desc: "Clear Level 1 (5-Ball)", reward: 15, check: s => s.maxUnlocked >= 2 },
+      { id: "lvl4",   title: "1-Tube Survivor",   desc: "Clear Level 3 (1 Empty)", reward: 25, check: s => s.maxUnlocked >= 4 },
+      { id: "lvl7",   title: "Speed Demon",       desc: "Reach Level 7",           reward: 35, check: s => s.maxUnlocked >= 7 },
+      { id: "ads3",   title: "Ad Supporter VIP",  desc: "Watch 3 Rewarded Ads",    reward: 40, check: s => s.adsWatched >= 3 }
+    ];
+
+    // All Apps set to COMING SOON until published — paste URL inside url: "" when live!
+    const MORE_APPS = [
+      { name: "HSN Ai Prompt", desc: "Viral AI Photo & Video Prompts Hub",  badge: "COMING SOON", url: "" },
+      { name: "Nimaz Guide",   desc: "Complete Offline Prayer & Wudu Guide", badge: "COMING SOON", url: "" },
+      { name: "HSN Ai Shot",   desc: "Smart AI Short-Video Clipper",         badge: "COMING SOON", url: "" }
+    ];
+
+    const TUBE_CAPACITY = 5;
+    const STORAGE_KEY = "zeroxhsn_ball_sort_v8_final";
+
+    const COST_TUBE = 80;
+    const COST_HINT = 60;
+    const COST_UNDO = 50;
+
+    const state = {
+      level: 1,
+      maxUnlocked: 1,
+      coins: 10,
+      themeIndex: 0,
+      tubeStyleIndex: 0,
+      ballSkinIndex: 0,
+      soundOn: true,
+      hapticsOn: true,
+      notificationsOn: true,
+      speedTimerOn: true,
+      adsWatched: 0,
+      claimedTrophies: [],
+      dailyDay: 1,
+      lastDailyDate: "",
+      tubes: [],
+      initialTubes: [],
+      selectedTube: -1,
+      moves: 0,
+      undosLeft: 1,
+      extraTubeAdded: false,
+      history: [],
+      hintPair: null,
+      lastMoved: null,
+      comboCount: 0,
+      lastMoveTime: 0,
+      lastWinBaseReward: 8,
+      timeLeft: 65,
+      timeMax: 65,
+      isWon: false,
+      isTimedOut: false,
+      wheelRotation: 0,
+      isSpinning: false
+    };
+
+    const tubesGrid = document.getElementById("tubes-grid");
+    const hudRank = document.getElementById("hud-rank");
+    const hudLevel = document.getElementById("hud-level");
+    const hudCoins = document.getElementById("hud-coins");
+    const hudMoves = document.getElementById("hud-moves");
+    const hudSolved = document.getElementById("hud-solved");
+    const levelTag = document.getElementById("level-tag");
+    const comboTag = document.getElementById("combo-tag");
+    const undoLabelEl = document.getElementById("undo-label");
+    const hintLabelEl = document.getElementById("hint-label");
+    const tubeStyleLabelEl = document.getElementById("tube-style-label");
+    const addTubeLabel = document.getElementById("add-tube-label");
+    const timerDisplayEl = document.getElementById("timer-display");
+    const liveStarsEl = document.getElementById("live-stars");
+    const timerFillEl = document.getElementById("timer-fill");
+    const btnTimerMode = document.getElementById("btn-timer-mode");
+    const dailyDot = document.getElementById("daily-dot");
+    const toastEl = document.getElementById("toast");
+
+    const modalWin = document.getElementById("modal-win");
+    const modalTimeout = document.getElementById("modal-timeout");
+    const modalDaily = document.getElementById("modal-daily");
+    const modalLevels = document.getElementById("modal-levels");
+    const levelsList = document.getElementById("levels-list");
+    const modalHub = document.getElementById("modal-hub");
+    const hubContent = document.getElementById("hub-content");
+    const modalSpin = document.getElementById("modal-spin");
+    const modalAd = document.getElementById("modal-ad");
+
+    function getPlayerRank(maxLvl) {
+      if (maxLvl >= 15) return "RANK: ZEROXHSN GOD";
+      if (maxLvl >= 10) return "RANK: GRANDMASTER";
+      if (maxLvl >= 6)  return "RANK: MASTER";
+      if (maxLvl >= 3)  return "RANK: SOLVER";
+      return "RANK: ROOKIE";
+    }
+
+    function showFloatingCallout(x, y, text) {
+      const el = document.createElement("div");
+      el.className = "float-callout";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    // =========================================================
+    // NATIVE NOTIFICATIONS (Daily Reminders + FCM Push Ready)
+    // =========================================================
+    async function initNativeNotifications() {
+      try {
+        const cap = window.Capacitor;
+        if (!cap || !cap.Plugins) return;
+
+        if (cap.Plugins.LocalNotifications && state.notificationsOn) {
+          const LN = cap.Plugins.LocalNotifications;
+          const perm = await LN.requestPermissions();
+          if (perm && perm.display === "granted") {
+            await LN.cancel({ notifications: [{ id: 1001 }] });
+            await LN.schedule({
+              notifications: [
+                {
+                  id: 1001,
+                  title: "⚡ ZEROXHSN Ball Sort Pro",
+                  body: "🎁 Your Daily Coins & Lucky Spin are ready! Tap to play.",
+                  schedule: { every: "day", allowWhileIdle: true }
+                }
+              ]
+            });
+          }
+        }
+
+        if (cap.Plugins.PushNotifications && state.notificationsOn) {
+          const PN = cap.Plugins.PushNotifications;
+          const pPerm = await PN.requestPermissions();
+          if (pPerm && pPerm.receive === "granted") {
+            await PN.register();
+          }
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // REAL CAPACITOR ADMOB BRIDGE + BROWSER FALLBACK
+    // =========================================================
+    let pendingAdCallback = null;
+    let adSimTimer = null;
+    let isAdOpen = false;
+    let nativeAdMobReady = false;
+
+    async function initNativeAdMob() {
+      try {
+        const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+        if (!AdMob) return;
+        await AdMob.initialize({ initializeForTesting: false });
+        nativeAdMobReady = true;
+        await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID });
+      } catch (e) {}
+    }
+
+    window.onAdRewardEarned = function(placement) {
+      modalAd.classList.add("hidden");
+      isAdOpen = false;
+      clearInterval(adSimTimer);
+      state.adsWatched++;
+      saveProgress();
+      if (typeof pendingAdCallback === "function") {
+        const cb = pendingAdCallback;
+        pendingAdCallback = null;
+        cb();
+      }
+    };
+
+    async function triggerRewardedAd(placement, titleText, onReward) {
+      if (isAdOpen) return;
+      pendingAdCallback = onReward;
+      isAdOpen = true;
+
+      // 1. Native Capacitor AdMob Plugin (Production APK)
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (AdMob) {
+        try {
+          showToast("Loading Rewarded Ad...");
+          if (!nativeAdMobReady) {
+            await AdMob.initialize({ initializeForTesting: false });
+            nativeAdMobReady = true;
+          }
+          await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID });
+          const rewardItem = await AdMob.showRewardVideoAd();
+          isAdOpen = false;
+          if (rewardItem) {
+            window.onAdRewardEarned(placement);
+          } else {
+            pendingAdCallback = null;
+            showToast("Watch full ad to claim reward!");
+          }
+          // Preload next ad silently
+          AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID }).catch(() => {});
+          return;
+        } catch (err) {
+          isAdOpen = false;
+          pendingAdCallback = null;
+          showToast("Ad not ready yet. Check internet or try again!");
+          return;
+        }
+      }
+
+      // 2. Custom Android WebView Bridge (if wrapped manually)
+      if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === "function") {
+        window.AndroidAds.showRewardedAd(placement);
+        return;
+      }
+
+      // 3. Browser / Termux Local Preview Simulator
+      document.getElementById("ad-modal-title").textContent = titleText;
+      const fill = document.getElementById("ad-progress-fill");
+      const countEl = document.getElementById("ad-countdown");
+      fill.style.width = "0%";
+      modalAd.classList.remove("hidden");
+
+      let elapsed = 0;
+      const totalMs = 5000;
+      clearInterval(adSimTimer);
+      adSimTimer = setInterval(() => {
+        elapsed += 250;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        fill.style.width = pct + "%";
+        const secLeft = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        countEl.textContent = secLeft > 0 ? `Ad finishes in ${secLeft}s...` : "Granting reward!";
+        if (elapsed >= totalMs) {
+          clearInterval(adSimTimer);
+          window.onAdRewardEarned(placement);
+        }
+      }, 250);
+    }
+
+    // Haptics & Web Audio
+    function vibrate(ms = 14) {
+      if (!state.hapticsOn) return;
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    let audioCtx = null;
+    function playTone(freq, type = "sine", duration = 0.11, vol = 0.16, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function sfxLift() { playTone(560, "sine", 0.08, 0.15); playTone(740, "sine", 0.07, 0.10, 0.03); }
+    function sfxDrop(combo = 1) {
+      const boost = Math.min(combo * 35, 220);
+      playTone(390 + boost, "triangle", 0.11, 0.18);
+      playTone(300 + boost, "sine", 0.08, 0.10, 0.04);
+    }
+    function sfxError() { playTone(165, "sawtooth", 0.14, 0.12); }
+    function sfxTick() { playTone(880, "sine", 0.04, 0.07); }
+    function sfxTubeSolved() {
+      playTone(523.25, "triangle", 0.14, 0.18, 0);
+      playTone(659.25, "triangle", 0.14, 0.18, 0.07);
+      playTone(783.99, "triangle", 0.22, 0.20, 0.14);
+    }
+    function sfxWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, "triangle", 0.25, 0.22, idx * 0.09));
+    }
+
+    // Confetti Particles
+    const fxCanvas = document.getElementById("fx-canvas");
+    const ctx = fxCanvas.getContext("2d");
+    let particles = [];
+    function resizeCanvas() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnConfetti(x, y, count = 28) {
+      const palette = ["#fbbf24", "#ff6b00", "#00d2ff", "#ff2e7e", "#10d96b", "#a855f7"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 5.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          size: 4 + Math.random() * 5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1,
+          gravity: 0.16
+        });
+      }
+    }
+
+    function loopParticles() {
+      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= 0.018;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loopParticles);
+    }
+    loopParticles();
+
+    // Persistence
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        state.level = Math.max(1, Number(data.level) || 1);
+        state.maxUnlocked = Math.max(state.level, Number(data.maxUnlocked) || 1);
+        state.coins = data.coins !== undefined ? Math.max(0, Number(data.coins)) : 10;
+        state.themeIndex = Number(data.themeIndex) || 0;
+        state.tubeStyleIndex = Number(data.tubeStyleIndex) || 0;
+        state.ballSkinIndex = Number(data.ballSkinIndex) || 0;
+        state.soundOn = data.soundOn !== false;
+        state.hapticsOn = data.hapticsOn !== false;
+        state.notificationsOn = data.notificationsOn !== false;
+        state.speedTimerOn = data.speedTimerOn !== false;
+        state.adsWatched = Number(data.adsWatched) || 0;
+        state.claimedTrophies = Array.isArray(data.claimedTrophies) ? data.claimedTrophies : [];
+        state.dailyDay = Math.max(1, Number(data.dailyDay) || 1);
+        state.lastDailyDate = data.lastDailyDate || "";
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          level: state.level,
+          maxUnlocked: state.maxUnlocked,
+          coins: state.coins,
+          themeIndex: state.themeIndex,
+          tubeStyleIndex: state.tubeStyleIndex,
+          ballSkinIndex: state.ballSkinIndex,
+          soundOn: state.soundOn,
+          hapticsOn: state.hapticsOn,
+          notificationsOn: state.notificationsOn,
+          speedTimerOn: state.speedTimerOn,
+          adsWatched: state.adsWatched,
+          claimedTrophies: state.claimedTrophies,
+          dailyDay: state.dailyDay,
+          lastDailyDate: state.lastDailyDate
+        }));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2200);
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getLevelConfig(lvl) {
+      if (lvl === 1) return { colors: 3, empty: 2, secs: 65,  tag: "5-BALL INTRO",   baseReward: 6 };
+      if (lvl === 2) return { colors: 4, empty: 2, secs: 80,  tag: "EXTREME 5x",     baseReward: 7 };
+      if (lvl === 3) return { colors: 4, empty: 1, secs: 85,  tag: "🔥 1-TUBE HARD", baseReward: 8 };
+      if (lvl <= 5)  return { colors: 5, empty: 1, secs: 100, tag: "🔥 1-TUBE PRO",  baseReward: 9 };
+      if (lvl <= 8)  return { colors: 6, empty: 1, secs: 120, tag: "💀 NIGHTMARE",   baseReward: 10 };
+      if (lvl <= 12) return { colors: 7, empty: 1, secs: 140, tag: "👑 GRANDMASTER", baseReward: 12 };
+      return { colors: 8, empty: 1, secs: 165, tag: "⚡ ZEROXHSN GOD", baseReward: 15 };
+    }
+
+    function isBoardSolvable(initialTubes, colorsCount) {
+      const cap = TUBE_CAPACITY;
+      const visited = new Set();
+      const queue = [initialTubes.map(t => [...t])];
+      let statesChecked = 0;
+
+      function encode(tubes) {
+        return tubes.map(t => t.join(",")).sort().join("|");
+      }
+
+      visited.add(encode(queue[0]));
+
+      while (queue.length > 0 && statesChecked < 4500) {
+        const curr = queue.shift();
+        statesChecked++;
+
+        let solved = 0;
+        for (let i = 0; i < curr.length; i++) {
+          if (curr[i].length === cap && curr[i].every(b => b === curr[i][0])) solved++;
+        }
+        if (solved === colorsCount) return true;
+
+        for (let i = 0; i < curr.length; i++) {
+          const from = curr[i];
+          if (from.length === 0) continue;
+          if (from.length === cap && from.every(b => b === from[0])) continue;
+
+          const topC = from[from.length - 1];
+          let group = 1;
+          for (let k = from.length - 2; k >= 0 && from[k] === topC; k--) group++;
+
+          for (let j = 0; j < curr.length; j++) {
+            if (i === j) continue;
+            const to = curr[j];
+            if (to.length >= cap) continue;
+            if (to.length > 0 && to[to.length - 1] !== topC) continue;
+            if (to.length === 0 && group === from.length) continue;
+
+            const moveN = Math.min(group, cap - to.length);
+            const next = curr.map(t => [...t]);
+            for (let m = 0; m < moveN; m++) next[j].push(next[i].pop());
+
+            const key = encode(next);
+            if (!visited.has(key)) {
+              visited.add(key);
+              if (to.length > 0) queue.unshift(next);
+              else queue.push(next);
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function generateLevel(lvl) {
+      const cfg = getLevelConfig(lvl);
+      const rand = mulberry32(lvl * 104729 + 9187);
+      const pool = [];
+
+      for (let c = 0; c < cfg.colors; c++) {
+        for (let k = 0; k < TUBE_CAPACITY; k++) {
+          pool.push(c);
+        }
+      }
+
+      let validTubes = null;
+      for (let attempt = 0; attempt < 60; attempt++) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const candidate = [];
+        for (let t = 0; t < cfg.colors; t++) {
+          candidate.push(pool.slice(t * TUBE_CAPACITY, (t + 1) * TUBE_CAPACITY));
+        }
+        if (candidate.some(t => t.every(b => b === t[0]))) continue;
+        for (let e = 0; e < cfg.empty; e++) candidate.push([]);
+
+        if (cfg.empty >= 2 || isBoardSolvable(candidate, cfg.colors)) {
+          validTubes = candidate;
+          break;
+        }
+      }
+
+      if (!validTubes) {
+        validTubes = [];
+        for (let c = 0; c < cfg.colors; c++) {
+          validTubes.push(Array(TUBE_CAPACITY).fill(c));
+        }
+        for (let e = 0; e < cfg.empty; e++) validTubes.push([]);
+        for (let s = 0; s < cfg.colors * 12; s++) {
+          const a = Math.floor(rand() * validTubes.length);
+          const b = Math.floor(rand() * validTubes.length);
+          if (a !== b && validTubes[a].length > 0 && validTubes[b].length < TUBE_CAPACITY) {
+            validTubes[b].push(validTubes[a].pop());
+          }
+        }
+      }
+
+      return { tubes: validTubes, cfg };
+    }
+
+    function cloneTubes(tubes) {
+      return tubes.map(t => [...t]);
+    }
+
+    function isTubeSolved(tube) {
+      return tube.length === TUBE_CAPACITY && tube.every(b => b === tube[0]);
+    }
+
+    function getTopGroupSize(tube) {
+      if (!tube || tube.length === 0) return 0;
+      const topColor = tube[tube.length - 1];
+      let count = 1;
+      for (let i = tube.length - 2; i >= 0; i--) {
+        if (tube[i] === topColor) count++;
+        else break;
+      }
+      return count;
+    }
+
+    function canMove(fromIdx, toIdx) {
+      if (fromIdx === toIdx) return false;
+      const from = state.tubes[fromIdx];
+      const to = state.tubes[toIdx];
+      if (!from || !to || from.length === 0) return false;
+      if (to.length >= TUBE_CAPACITY) return false;
+      if (to.length === 0) return true;
+      return from[from.length - 1] === to[to.length - 1];
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function getLiveStarRating() {
+      if (!state.speedTimerOn) return "★★★";
+      if (state.timeLeft >= 25) return "★★★";
+      if (state.timeLeft >= 10) return "★★☆";
+      return "★☆☆";
+    }
+
+    function updateTimerUI() {
+      btnTimerMode.textContent = state.speedTimerOn ? "⚡ SPEED: ON" : "🧘 ZEN MODE";
+      liveStarsEl.textContent = getLiveStarRating();
+      if (!state.speedTimerOn) {
+        timerDisplayEl.textContent = "⏱️ UNLIMITED";
+        timerDisplayEl.classList.remove("danger");
+        timerFillEl.style.width = "100%";
+        timerFillEl.classList.remove("low");
+        return;
+      }
+      timerDisplayEl.textContent = `⏱️ ${formatSeconds(state.timeLeft)}`;
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / state.timeMax) * 100));
+      timerFillEl.style.width = pct + "%";
+      const isLow = state.timeLeft <= 15;
+      timerDisplayEl.classList.toggle("danger", isLow);
+      timerFillEl.classList.toggle("low", isLow);
+    }
+
+    setInterval(() => {
+      if (!state.speedTimerOn || state.isWon || state.isTimedOut || isAdOpen) return;
+      if (!modalWin.classList.contains("hidden") || !modalLevels.classList.contains("hidden") || !modalHub.classList.contains("hidden") || !modalSpin.classList.contains("hidden") || !modalDaily.classList.contains("hidden")) return;
+
+      state.timeLeft -= 1;
+      if (state.timeLeft <= 10 && state.timeLeft > 0) {
+        sfxTick();
+      }
+      updateTimerUI();
+
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        state.isTimedOut = true;
+        vibrate([40, 60, 40]);
+        sfxError();
+        modalTimeout.classList.remove("hidden");
+      }
+    }, 1000);
+
+    function startLevel(lvl) {
+      state.level = lvl;
+      const { tubes, cfg } = generateLevel(lvl);
+      state.tubes = tubes;
+      state.initialTubes = cloneTubes(tubes);
+
+      state.selectedTube = -1;
+      state.moves = 0;
+      state.undosLeft = 1;
+      state.extraTubeAdded = false;
+      state.history = [];
+      state.hintPair = null;
+      state.lastMoved = null;
+      state.comboCount = 0;
+      state.lastMoveTime = 0;
+      state.timeMax = cfg.secs;
+      state.timeLeft = cfg.secs;
+      state.isWon = false;
+      state.isTimedOut = false;
+
+      levelTag.textContent = cfg.tag;
+      comboTag.classList.add("hidden");
+      modalWin.classList.add("hidden");
+      modalTimeout.classList.add("hidden");
+      saveProgress();
+      updateTimerUI();
+      render();
+    }
+
+    function handleTubeTap(idx) {
+      if (state.isWon || state.isTimedOut) return;
+      state.hintPair = null;
+
+      if (state.selectedTube === -1) {
+        if (state.tubes[idx].length === 0) {
+          sfxError();
+          return;
+        }
+        state.selectedTube = idx;
+        vibrate(12);
+        sfxLift();
+        render();
+        return;
+      }
+
+      if (state.selectedTube === idx) {
+        state.selectedTube = -1;
+        vibrate(10);
+        sfxDrop(1);
+        render();
+        return;
+      }
+
+      if (canMove(state.selectedTube, idx)) {
+        const from = state.selectedTube;
+        const to = idx;
+
+        const groupSize = getTopGroupSize(state.tubes[from]);
+        const spaceInTo = TUBE_CAPACITY - state.tubes[to].length;
+        const moveCount = Math.max(1, Math.min(groupSize, spaceInTo));
+
+        for (let m = 0; m < moveCount; m++) {
+          const ball = state.tubes[from].pop();
+          state.tubes[to].push(ball);
+        }
+
+        const now = Date.now();
+        if (state.lastMoveTime > 0 && (now - state.lastMoveTime) < 3500) {
+          state.comboCount++;
+        } else {
+          state.comboCount = 1;
+        }
+        state.lastMoveTime = now;
+
+        state.history.push({ from, to, count: moveCount });
+        state.moves++;
+        state.selectedTube = -1;
+        state.lastMoved = { tube: to, count: moveCount };
+
+        const solvedNow = isTubeSolved(state.tubes[to]);
+        render();
+
+        const tubeEl = tubesGrid.children[to];
+        if (solvedNow) {
+          vibrate(35);
+          sfxTubeSolved();
+          if (tubeEl) {
+            const rect = tubeEl.getBoundingClientRect();
+            spawnConfetti(rect.left + rect.width / 2, rect.top + 30, 32);
+            showFloatingCallout(rect.left + rect.width / 2, rect.top + 10, "SOLVED! ✨");
+          }
+        } else {
+          vibrate(16);
+          sfxDrop(state.comboCount);
+          if (state.comboCount >= 3 && tubeEl) {
+            const rect = tubeEl.getBoundingClientRect();
+            showFloatingCallout(rect.left + rect.width / 2, rect.top + 18, `🔥 ${state.comboCount}x!`);
+          }
+        }
+
+        checkVictory();
+      } else {
+        if (state.tubes[idx].length > 0 && state.tubes[idx].length < TUBE_CAPACITY) {
+          state.selectedTube = idx;
+          vibrate(12);
+          sfxLift();
+          render();
+        } else {
+          vibrate(25);
+          sfxError();
+          showToast("Same color only!");
+          state.selectedTube = -1;
+          render();
+        }
+      }
+    }
+
+    function checkVictory() {
+      const cfg = getLevelConfig(state.level);
+      let solvedCount = 0;
+      for (const t of state.tubes) {
+        if (t.length === 0) continue;
+        if (!isTubeSolved(t)) return;
+        solvedCount++;
+      }
+      if (solvedCount < cfg.colors) return;
+
+      state.isWon = true;
+      const speedBonus = (state.speedTimerOn && state.timeLeft >= 20) ? 3 : 0;
+      const earned = cfg.baseReward + speedBonus;
+      state.lastWinBaseReward = earned;
+
+      state.coins += earned;
+      if (state.level >= state.maxUnlocked) {
+        state.maxUnlocked = state.level + 1;
+      }
+      saveProgress();
+      vibrate([30, 50, 40]);
+      sfxWin();
+
+      spawnConfetti(window.innerWidth * 0.25, window.innerHeight * 0.35, 38);
+      spawnConfetti(window.innerWidth * 0.75, window.innerHeight * 0.35, 38);
+
+      setTimeout(() => {
+        document.getElementById("win-title").textContent = `Level ${state.level} Complete!`;
+        document.getElementById("win-moves").textContent = state.moves;
+        document.getElementById("win-time").textContent = state.speedTimerOn ? `${state.timeLeft}s` : "Zen";
+        document.getElementById("win-reward").textContent = `+${earned} 🪙`;
+        const btnDouble = document.getElementById("btn-win-double");
+        btnDouble.disabled = false;
+        btnDouble.textContent = `🎬 WATCH AD FOR 2X (+${earned} 🪙)`;
+
+        document.getElementById("win-stars").textContent = getLiveStarRating();
+        modalWin.classList.remove("hidden");
+      }, 420);
+    }
+
+    function applyResponsiveSizing(tubeCount) {
+      const cols = tubeCount <= 5 ? tubeCount : Math.ceil(tubeCount / 2);
+      const maxWidth = Math.min(window.innerWidth - 20, 515);
+      const rawW = Math.floor((maxWidth - (cols - 1) * 9) / cols);
+      const tubeW = Math.max(36, Math.min(50, rawW));
+      const ballSize = tubeW - 10;
+      const tubeH = ballSize * 5 + 30;
+
+      document.documentElement.style.setProperty("--tube-w", `${tubeW}px`);
+      document.documentElement.style.setProperty("--tube-h", `${tubeH}px`);
+      document.documentElement.style.setProperty("--ball-size", `${ballSize}px`);
+    }
+
+    function checkDailyAvailable() {
+      const today = new Date().toDateString();
+      const canClaim = state.lastDailyDate !== today;
+      dailyDot.classList.toggle("hidden", !canClaim);
+      return canClaim;
+    }
+
+    function render() {
+      const cfg = getLevelConfig(state.level);
+      applyResponsiveSizing(state.tubes.length);
+      checkDailyAvailable();
+
+      hudRank.textContent = getPlayerRank(state.maxUnlocked);
+      hudLevel.textContent = state.level;
+      hudCoins.textContent = state.coins;
+      hudMoves.textContent = state.moves;
+      tubeStyleLabelEl.textContent = TUBE_STYLES[state.tubeStyleIndex].label;
+
+      if (state.undosLeft > 0) {
+        undoLabelEl.textContent = `Undo (${state.undosLeft})`;
+        document.getElementById("btn-undo").classList.remove("ad-ready");
+      } else {
+        undoLabelEl.textContent = state.coins >= COST_UNDO ? `${COST_UNDO}🪙` : "+2 Undo 🎬";
+        document.getElementById("btn-undo").classList.toggle("ad-ready", state.coins < COST_UNDO);
+      }
+
+      hintLabelEl.textContent = state.coins >= COST_HINT ? `${COST_HINT}🪙` : "Hint 🎬";
+      document.getElementById("btn-hint").classList.toggle("ad-ready", state.coins < COST_HINT);
+
+      if (state.extraTubeAdded) {
+        addTubeLabel.textContent = "Maxed";
+        document.getElementById("btn-add-tube").classList.remove("ad-ready");
+      } else {
+        addTubeLabel.textContent = state.coins >= COST_TUBE ? `${COST_TUBE}🪙` : "+Tube 🎬";
+        document.getElementById("btn-add-tube").classList.toggle("ad-ready", state.coins < COST_TUBE);
+      }
+
+      if (state.comboCount >= 2) {
+        comboTag.textContent = `🔥 ${state.comboCount}x COMBO`;
+        comboTag.classList.remove("hidden");
+      } else {
+        comboTag.classList.add("hidden");
+      }
+
+      const solvedCount = state.tubes.filter(t => isTubeSolved(t)).length;
+      hudSolved.textContent = `${solvedCount}/${cfg.colors}`;
+
+      const tubeStyleId = TUBE_STYLES[state.tubeStyleIndex].id;
+      const ballSkinId = BALL_SKINS[state.ballSkinIndex].id;
+      tubesGrid.innerHTML = "";
+
+      state.tubes.forEach((tube, idx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "tube-wrapper";
+        if (state.selectedTube === idx) wrapper.classList.add("selected");
+        if (state.hintPair) {
+          if (state.hintPair.from === idx) wrapper.classList.add("hint-from");
+          if (state.hintPair.to === idx) wrapper.classList.add("hint-to");
+        }
+
+        const solved = isTubeSolved(tube);
+        if (solved) {
+          const check = document.createElement("div");
+          check.className = "solved-check";
+          check.textContent = "✓";
+          wrapper.appendChild(check);
+        }
+
+        const tubeEl = document.createElement("div");
+        tubeEl.className = "tube" +
+          (tubeStyleId !== "gold" ? ` style-${tubeStyleId}` : "") +
+          (solved ? " solved" : "");
+
+        const liftCount = state.selectedTube === idx ? getTopGroupSize(tube) : 0;
+
+        tube.forEach((colorIdx, bIdx) => {
+          const ball = document.createElement("div");
+          ball.className = "ball";
+          const spec = BALL_COLORS[colorIdx % BALL_COLORS.length];
+
+          if (ballSkinId === "neon") {
+            ball.classList.add("skin-neon");
+            ball.style.setProperty("--neon-c", spec.neon);
+            ball.textContent = "⚡";
+          } else {
+            if (ballSkinId === "pearl") ball.classList.add("skin-pearl");
+            ball.style.background = spec.bg;
+          }
+
+          if (liftCount > 0 && bIdx >= tube.length - liftCount) {
+            ball.classList.add("lifted");
+          } else if (
+            state.lastMoved &&
+            state.lastMoved.tube === idx &&
+            bIdx >= tube.length - state.lastMoved.count
+          ) {
+            ball.classList.add("drop-anim");
+          }
+
+          tubeEl.appendChild(ball);
+        });
+
+        const baseEl = document.createElement("div");
+        baseEl.className = "tube-base";
+
+        wrapper.appendChild(tubeEl);
+        wrapper.appendChild(baseEl);
+        wrapper.addEventListener("click", () => handleTubeTap(idx));
+        tubesGrid.appendChild(wrapper);
+      });
+    }
+
+    // =========================================================
+    // BUTTON HANDLERS & REWARDED AD TRIGGERS
+    // =========================================================
+
+    document.getElementById("btn-get-coins").addEventListener("click", () => {
+      triggerRewardedAd("top_coins", "Get +35 Free Coins!", () => {
+        state.coins += 35;
+        saveProgress();
+        sfxWin();
+        spawnConfetti(window.innerWidth * 0.5, 90, 26);
+        showToast("+35 🪙 Added!");
+        render();
+      });
+    });
+
+    btnTimerMode.addEventListener("click", () => {
+      state.speedTimerOn = !state.speedTimerOn;
+      saveProgress();
+      vibrate(15);
+      sfxLift();
+      showToast(state.speedTimerOn ? "Speed Timer Challenge ON!" : "Zen Mode (No Timer)");
+      startLevel(state.level);
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      const cfg = getLevelConfig(state.level);
+      state.tubes = cloneTubes(state.initialTubes);
+      state.selectedTube = -1;
+      state.moves = 0;
+      state.history = [];
+      state.hintPair = null;
+      state.lastMoved = null;
+      state.extraTubeAdded = false;
+      state.comboCount = 0;
+      state.timeLeft = cfg.secs;
+      state.isTimedOut = false;
+      modalTimeout.classList.add("hidden");
+      vibrate(15);
+      sfxLift();
+      updateTimerUI();
+      showToast("Level restarted");
+      render();
+    });
+
+    document.getElementById("btn-undo").addEventListener("click", () => {
+      if (state.undosLeft > 0) {
+        if (state.history.length === 0) {
+          sfxError();
+          showToast("Nothing to undo");
+          return;
+        }
+        const last = state.history.pop();
+        for (let m = 0; m < last.count; m++) {
+          const ball = state.tubes[last.to].pop();
+          state.tubes[last.from].push(ball);
+        }
+        state.selectedTube = -1;
+        state.undosLeft--;
+        state.comboCount = 0;
+        state.lastMoved = null;
+        vibrate(12);
+        sfxDrop(1);
+        render();
+        return;
+      }
+
+      if (state.coins >= COST_UNDO) {
+        state.coins -= COST_UNDO;
+        state.undosLeft += 2;
+        saveProgress();
+        sfxLift();
+        showToast("+2 Undos Unlocked!");
+        render();
+      } else {
+        triggerRewardedAd("free_undo", "Watch Ad for +2 Undos!", () => {
+          state.undosLeft += 2;
+          sfxWin();
+          showToast("+2 Free Undos Unlocked!");
+          render();
+        });
+      }
+    });
+
+    function executeHint() {
+      let found = null;
+      for (let i = 0; i < state.tubes.length; i++) {
+        if (isTubeSolved(state.tubes[i]) || state.tubes[i].length === 0) continue;
+        for (let j = 0; j < state.tubes.length; j++) {
+          if (i === j) continue;
+          if (canMove(i, j)) {
+            const isUniform = state.tubes[i].every(b => b === state.tubes[i][0]);
+            if (isUniform && state.tubes[j].length === 0) continue;
+            found = { from: i, to: j };
+            break;
+          }
+        }
+        if (found) break;
+      }
+
+      if (!found) {
+        sfxError();
+        showToast("Use +🧪 Extra Tube!");
+        return false;
+      }
+
+      state.selectedTube = -1;
+      state.hintPair = found;
+      sfxLift();
+      showToast(`Move Tube #${found.from + 1} ➔ Tube #${found.to + 1}`);
+      render();
+      return true;
+    }
+
+    document.getElementById("btn-hint").addEventListener("click", () => {
+      if (state.coins >= COST_HINT) {
+        if (executeHint()) {
+          state.coins -= COST_HINT;
+          saveProgress();
+          render();
+        }
+      } else {
+        triggerRewardedAd("free_hint", "Watch Ad for Free Hint!", () => {
+          executeHint();
+        });
+      }
+    });
+
+    document.getElementById("btn-tube-style").addEventListener("click", () => {
+      state.tubeStyleIndex = (state.tubeStyleIndex + 1) % TUBE_STYLES.length;
+      saveProgress();
+      vibrate(14);
+      sfxLift();
+      showToast(`Tube: ${TUBE_STYLES[state.tubeStyleIndex].name}`);
+      render();
+    });
+
+    document.getElementById("btn-add-tube").addEventListener("click", () => {
+      if (state.extraTubeAdded) {
+        sfxError();
+        showToast("Extra tube already active!");
+        return;
+      }
+      if (state.coins >= COST_TUBE) {
+        state.coins -= COST_TUBE;
+        state.tubes.push([]);
+        state.extraTubeAdded = true;
+        state.selectedTube = -1;
+        saveProgress();
+        vibrate(25);
+        sfxTubeSolved();
+        showToast("+1 Extra Tube Added!");
+        render();
+      } else {
+        triggerRewardedAd("free_tube", "Watch Ad for Extra Tube!", () => {
+          state.tubes.push([]);
+          state.extraTubeAdded = true;
+          state.selectedTube = -1;
+          sfxTubeSolved();
+          showToast("+1 Free Extra Tube Added!");
+          render();
+        });
+      }
+    });
+
+    document.getElementById("btn-revive-time").addEventListener("click", () => {
+      triggerRewardedAd("extra_time", "Adding +30 Seconds!", () => {
+        state.timeLeft = 30;
+        state.isTimedOut = false;
+        modalTimeout.classList.add("hidden");
+        sfxWin();
+        updateTimerUI();
+        showToast("+30s Extra Time Added!");
+      });
+    });
+
+    document.getElementById("btn-retry-timeout").addEventListener("click", () => {
+      startLevel(state.level);
+    });
+
+    document.getElementById("btn-win-double").addEventListener("click", () => {
+      const btnDouble = document.getElementById("btn-win-double");
+      if (btnDouble.disabled) return;
+      triggerRewardedAd("double_win", "Doubling Level Reward!", () => {
+        state.coins += state.lastWinBaseReward;
+        saveProgress();
+        sfxWin();
+        spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.4, 35);
+        btnDouble.disabled = true;
+        btnDouble.textContent = "✓ 2X REWARD CLAIMED!";
+        document.getElementById("win-reward").textContent = `+${state.lastWinBaseReward * 2} 🪙`;
+        render();
+      });
+    });
+
+    document.getElementById("btn-next-level").addEventListener("click", () => {
+      startLevel(state.level + 1);
+    });
+
+    // Daily Gift Modal
+    function openDailyModal() {
+      const grid = document.getElementById("daily-grid");
+      grid.innerHTML = "";
+      const canClaim = checkDailyAvailable();
+      const currentDay = ((state.dailyDay - 1) % 7) + 1;
+
+      DAILY_REWARDS.forEach(item => {
+        const box = document.createElement("div");
+        box.className = "day-box";
+        if (item.day < currentDay || (!canClaim && item.day === currentDay)) {
+          box.classList.add("done");
+        } else if (item.day === currentDay && canClaim) {
+          box.classList.add("today");
+        }
+        box.innerHTML = `<span style="color:var(--text-muted); font-weight:800;">Day ${item.day}</span><strong style="color:#fbbf24; font-size:11px;">${item.label}</strong>`;
+        grid.appendChild(box);
+      });
+
+      const claimBtn = document.getElementById("btn-claim-daily");
+      claimBtn.disabled = !canClaim;
+      claimBtn.textContent = canClaim ? "CLAIM TODAY'S GIFT 🎁" : "✓ COME BACK TOMORROW";
+      modalDaily.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-daily").addEventListener("click", openDailyModal);
+    document.getElementById("btn-close-daily").addEventListener("click", () => modalDaily.classList.add("hidden"));
+    document.getElementById("btn-claim-daily").addEventListener("click", () => {
+      if (!checkDailyAvailable()) return;
+      const currentDay = ((state.dailyDay - 1) % 7) + 1;
+      const rewardObj = DAILY_REWARDS[currentDay - 1];
+      state.coins += rewardObj.coins;
+      state.undosLeft += rewardObj.undos;
+      state.lastDailyDate = new Date().toDateString();
+      state.dailyDay++;
+      saveProgress();
+      sfxWin();
+      spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.4, 34);
+      showToast(`Daily Reward Claimed: ${rewardObj.label}!`);
+      modalDaily.classList.add("hidden");
+      render();
+    });
+
+    // Lucky Spin Wheel
+    const wheelDisc = document.getElementById("wheel-disc");
+    const btnSpinAction = document.getElementById("btn-spin-action");
+
+    document.getElementById("btn-spin").addEventListener("click", () => modalSpin.classList.remove("hidden"));
+    document.getElementById("btn-close-spin").addEventListener("click", () => {
+      if (!state.isSpinning) modalSpin.classList.add("hidden");
+    });
+
+    function runWheelSpin() {
+      if (state.isSpinning) return;
+      state.isSpinning = true;
+      btnSpinAction.disabled = true;
+
+      const slices = [
+        { label: "+15 Coins",    apply: () => { state.coins += 15; } },
+        { label: "+30 Coins",    apply: () => { state.coins += 30; } },
+        { label: "+2 Undos",     apply: () => { state.undosLeft += 2; } },
+        { label: "+45 Coins",    apply: () => { state.coins += 45; } },
+        { label: "+20 Coins",    apply: () => { state.coins += 20; } },
+        { label: "+80 JACKPOT!", apply: () => { state.coins += 80; } }
+      ];
+      const pick = Math.floor(Math.random() * slices.length);
+      const targetAngle = 360 * 5 + (360 - (pick * 60 + 30));
+      state.wheelRotation += targetAngle;
+      wheelDisc.style.transform = `rotate(${state.wheelRotation}deg)`;
+      sfxLift();
+
+      setTimeout(() => {
+        slices[pick].apply();
+        saveProgress();
+        sfxWin();
+        spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.45, 42);
+        showToast(`Won ${slices[pick].label}!`);
+        state.isSpinning = false;
+        btnSpinAction.disabled = false;
+        render();
+      }, 3300);
+    }
+
+    btnSpinAction.addEventListener("click", () => {
+      if (state.isSpinning) return;
+      triggerRewardedAd("lucky_spin", "Unlocking Lucky Spin!", () => runWheelSpin());
+    });
+
+    // Level Selector
+    document.getElementById("btn-levels").addEventListener("click", () => {
+      levelsList.innerHTML = "";
+      const showTotal = Math.max(30, state.maxUnlocked + 5);
+      for (let i = 1; i <= showTotal; i++) {
+        const item = document.createElement("button");
+        item.className = "lvl-item";
+        if (i === state.level) item.classList.add("current");
+
+        if (i > state.maxUnlocked) {
+          item.classList.add("locked");
+          item.textContent = "🔒";
+        } else {
+          item.textContent = i;
+          item.addEventListener("click", () => {
+            modalLevels.classList.add("hidden");
+            startLevel(i);
+          });
+        }
+        levelsList.appendChild(item);
+      }
+      modalLevels.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-levels").addEventListener("click", () => modalLevels.classList.add("hidden"));
+
+    // 3-Tab ZEROXHSN Pro Hub
+    function renderHubTab(tabName) {
+      document.getElementById("tab-custom").classList.toggle("active", tabName === "custom");
+      document.getElementById("tab-trophies").classList.toggle("active", tabName === "trophies");
+      document.getElementById("tab-apps").classList.toggle("active", tabName === "apps");
+      hubContent.innerHTML = "";
+      hubContent.scrollTop = 0;
+
+      if (tabName === "custom") {
+        // 1. Tube Skin Switcher
+        const tubeRow = document.createElement("div");
+        tubeRow.className = "hub-item";
+        tubeRow.innerHTML = `
+          <div class="hub-info">
+            <h4>🧪 Glass Tube Finish</h4>
+            <p>Active: ${TUBE_STYLES[state.tubeStyleIndex].name}</p>
+          </div>
+        `;
+        const tubeBtn = document.createElement("button");
+        tubeBtn.className = "claim-btn";
+        tubeBtn.textContent = "Switch";
+        tubeBtn.addEventListener("click", () => {
+          state.tubeStyleIndex = (state.tubeStyleIndex + 1) % TUBE_STYLES.length;
+          saveProgress();
+          sfxLift();
+          renderHubTab("custom");
+          render();
+        });
+        tubeRow.appendChild(tubeBtn);
+        hubContent.appendChild(tubeRow);
+
+        // 2. Ball Render Style Switcher
+        const ballRow = document.createElement("div");
+        ballRow.className = "hub-item";
+        ballRow.innerHTML = `
+          <div class="hub-info">
+            <h4>🔮 Ball Render Style</h4>
+            <p>Active: ${BALL_SKINS[state.ballSkinIndex].name}</p>
+          </div>
+        `;
+        const bBtn = document.createElement("button");
+        bBtn.className = "claim-btn";
+        bBtn.textContent = "Switch";
+        bBtn.addEventListener("click", () => {
+          state.ballSkinIndex = (state.ballSkinIndex + 1) % BALL_SKINS.length;
+          saveProgress();
+          sfxLift();
+          renderHubTab("custom");
+          render();
+        });
+        ballRow.appendChild(bBtn);
+        hubContent.appendChild(ballRow);
+
+        // 3. Arena Background Theme Switcher
+        const themeRow = document.createElement("div");
+        themeRow.className = "hub-item";
+        themeRow.innerHTML = `
+          <div class="hub-info">
+            <h4>🎨 Arena Theme</h4>
+            <p>Active: ${THEMES[state.themeIndex].name}</p>
+          </div>
+        `;
+        const tBtn = document.createElement("button");
+        tBtn.className = "claim-btn";
+        tBtn.textContent = "Switch";
+        tBtn.addEventListener("click", () => {
+          state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+          document.body.className = THEMES[state.themeIndex].id;
+          saveProgress();
+          sfxLift();
+          renderHubTab("custom");
+        });
+        themeRow.appendChild(tBtn);
+        hubContent.appendChild(themeRow);
+
+        // 4. Sound & Vibration Toggles
+        const audioRow = document.createElement("div");
+        audioRow.className = "hub-item";
+        audioRow.innerHTML = `
+          <div class="hub-info">
+            <h4>🔊 Sound & Vibration</h4>
+            <p>Audio: ${state.soundOn ? "ON" : "OFF"} • Haptics: ${state.hapticsOn ? "ON" : "OFF"}</p>
+          </div>
+        `;
+        const sBtn = document.createElement("button");
+        sBtn.className = "claim-btn";
+        sBtn.textContent = state.soundOn ? "Mute" : "Unmute";
+        sBtn.addEventListener("click", () => {
+          state.soundOn = !state.soundOn;
+          state.hapticsOn = state.soundOn;
+          saveProgress();
+          if (state.soundOn) sfxLift();
+          renderHubTab("custom");
+        });
+        audioRow.appendChild(sBtn);
+        hubContent.appendChild(audioRow);
+
+        // 5. Daily & Push Notifications Toggle
+        const notifRow = document.createElement("div");
+        notifRow.className = "hub-item";
+        notifRow.innerHTML = `
+          <div class="hub-info">
+            <h4>🔔 Daily & Push Alerts</h4>
+            <p>Status: ${state.notificationsOn ? "Enabled" : "Disabled"}</p>
+          </div>
+        `;
+        const nBtn = document.createElement("button");
+        nBtn.className = "claim-btn";
+        nBtn.textContent = state.notificationsOn ? "Turn Off" : "Turn On";
+        nBtn.addEventListener("click", () => {
+          state.notificationsOn = !state.notificationsOn;
+          saveProgress();
+          sfxLift();
+          if (state.notificationsOn) initNativeNotifications();
+          renderHubTab("custom");
+        });
+        notifRow.appendChild(nBtn);
+        hubContent.appendChild(notifRow);
+
+      } else if (tabName === "trophies") {
+        TROPHIES.forEach(tr => {
+          const unlocked = tr.check(state);
+          const claimed = state.claimedTrophies.includes(tr.id);
+
+          const row = document.createElement("div");
+          row.className = "hub-item";
+          row.innerHTML = `
+            <div class="hub-info">
+              <h4>${unlocked ? "🏆" : "🔒"} ${tr.title}</h4>
+              <p>${tr.desc}</p>
+            </div>
+          `;
+
+          const btn = document.createElement("button");
+          btn.className = "claim-btn";
+          if (claimed) {
+            btn.textContent = "Claimed";
+            btn.disabled = true;
+          } else if (unlocked) {
+            btn.textContent = `+${tr.reward} 🪙`;
+            btn.addEventListener("click", () => {
+              state.coins += tr.reward;
+              state.claimedTrophies.push(tr.id);
+              saveProgress();
+              sfxWin();
+              showToast(`+${tr.reward} 🪙 Trophy Reward!`);
+              renderHubTab("trophies");
+              render();
+            });
+          } else {
+            btn.textContent = `${tr.reward} 🪙`;
+            btn.disabled = true;
+          }
+
+          row.appendChild(btn);
+          hubContent.appendChild(row);
+        });
+      } else {
+        // Apps & Legal Info
+        MORE_APPS.forEach(app => {
+          const row = document.createElement("div");
+          row.className = "hub-item clickable";
+          const isLive = Boolean(app.url && app.url.trim().length > 0);
+          const badgeClass = isLive ? "live-badge" : "coming-soon-badge";
+          const badgeText = isLive ? "LIVE" : "COMING SOON";
+
+          row.innerHTML = `
+            <div class="hub-info">
+              <h4>⚡ ${app.name}</h4>
+              <p>${app.desc}</p>
+            </div>
+            <span class="${badgeClass}">${badgeText}</span>
+          `;
+          row.addEventListener("click", () => {
+            if (isLive) {
+              window.open(app.url, "_blank");
+            } else {
+              sfxLift();
+              showToast(`${app.name} — Coming Soon! Link will be added on launch.`);
+            }
+          });
+          hubContent.appendChild(row);
+        });
+
+        // Official Privacy Policy Row
+        const policyRow = document.createElement("div");
+        policyRow.className = "hub-item clickable";
+        policyRow.innerHTML = `
+          <div class="hub-info">
+            <h4>📜 Privacy Policy</h4>
+            <p>zeroxhsnlegal.blogspot.com</p>
+          </div>
+          <span class="policy-badge">VIEW</span>
+        `;
+        policyRow.addEventListener("click", () => {
+          sfxLift();
+          window.open(PRIVACY_POLICY_URL, "_blank");
+        });
+        hubContent.appendChild(policyRow);
+
+        const footer = document.createElement("div");
+        footer.className = "studio-footer";
+        footer.innerHTML = `<strong>ZEROXHSN Studio (HSNッ)</strong> • v8.0 Pro Release<br/>AdMob & Push Notifications Ready • All rights reserved`;
+        hubContent.appendChild(footer);
+      }
+    }
+
+    document.getElementById("btn-hub").addEventListener("click", () => {
+      renderHubTab("apps");
+      modalHub.classList.remove("hidden");
+    });
+
+    document.getElementById("tab-custom").addEventListener("click", () => renderHubTab("custom"));
+    document.getElementById("tab-trophies").addEventListener("click", () => renderHubTab("trophies"));
+    document.getElementById("tab-apps").addEventListener("click", () => renderHubTab("apps"));
+    document.getElementById("btn-close-hub").addEventListener("click", () => modalHub.classList.add("hidden"));
+
+    window.addEventListener("resize", () => applyResponsiveSizing(state.tubes.length));
+
+    // Init
+    loadSave();
+    document.body.className = THEMES[state.themeIndex % THEMES.length].id;
+    startLevel(state.level);
+    initNativeAdMob();
+    initNativeNotifications();
+  </script>
+</body>
+</html>
