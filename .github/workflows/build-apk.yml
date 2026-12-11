@@ -67,7 +67,7 @@ jobs:
 
           gradle_path = "android/app/build.gradle"
           gtxt = open(gradle_path, "r", encoding="utf-8").read()
-          gtxt = re.sub(r"versionCode\s+\d+", "versionCode 3", gtxt)
+          gtxt = re.sub(r"versionCode\s+\d+", "versionCode 5", gtxt)
           gtxt = re.sub(r'versionName\s+"[^"]+"', 'versionName "0.1"', gtxt)
           open(gradle_path, "w", encoding="utf-8").write(gtxt)
 
@@ -76,7 +76,7 @@ jobs:
           if "android:screenOrientation" not in xml:
               xml = xml.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:screenOrientation="portrait"')
           open(manifest_path, "w", encoding="utf-8").write(xml)
-          print("Configured v0.1 (versionCode 3) cleanly!")
+          print("Configured v0.1 (versionCode 5) cleanly!")
           EOF
 
       - name: Build Release APK
