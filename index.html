@@ -1343,8 +1343,23 @@
     </div>
   </div>
 
+  <div id="modal-update" class="modal-backdrop hidden">
+    <div class="modal-card win-card">
+      <div class="win-badge" id="upd-badge">🚀 NEW UPDATE AVAILABLE</div>
+      <h2 id="upd-title">Version 0.2 Ready!</h2>
+      <p class="modal-desc" id="upd-desc">New levels, smoother gameplay & latest ZEROXHSN apps added!</p>
+      <button id="btn-upd-now" class="ad-cta">⬇️ UPDATE NOW ➔</button>
+      <button id="btn-upd-later" class="secondary-cta">Later</button>
+    </div>
+  </div>
+
   <script>
-    const MONETAG_DIRECT_LINK = "https://uplcm.com/4/12369776";
+    const APP_VERSION_CODE = 5;
+    const APP_VERSION_NAME = "0.1";
+    const REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/alihassan548alihassan-ui/ZEROXHSN-Ball-Sort-Pro/main/live-data.json";
+    const REMOTE_CACHE_KEY = "zeroxhsn_ball_sort_remote_v1";
+
+    let MONETAG_DIRECT_LINK = "https://uplcm.com/4/12369776";
     const PRIVACY_POLICY_URL = "https://zeroxhsnlegal.blogspot.com/p/privacy-policy-zeroxhsn-ball-sort-pro.html";
 
     const BALL_COLORS = [
@@ -1394,8 +1409,8 @@
       { id: "ads3",   title: "Sponsor VIP",       desc: "Open 3 Sponsor Offers",   reward: 40, check: s => s.adsWatched >= 3 }
     ];
 
-    const MORE_APPS = [
-      { name: "HSN Ai Prompt", desc: "Viral AI Photo & Video Prompts Hub",  badge: "COMING SOON", url: "" },
+    let MORE_APPS = [
+      { name: "HSN Ai Prompt", desc: "Viral AI Photo & Video Prompts Hub",  badge: "LIVE",        url: "https://apkpure.com/hsn-ai-prompts/com.hsnaiprompt.app" },
       { name: "Nimaz Guide",   desc: "Complete Offline Prayer & Wudu Guide", badge: "COMING SOON", url: "" },
       { name: "HSN Ai Shot",   desc: "Smart AI Short-Video Clipper",         badge: "COMING SOON", url: "" }
     ];
@@ -1470,6 +1485,7 @@
     const hubContent = document.getElementById("hub-content");
     const modalSpin = document.getElementById("modal-spin");
     const modalAd = document.getElementById("modal-ad");
+    const modalUpdate = document.getElementById("modal-update");
 
     function getPlayerRank(maxLvl) {
       if (maxLvl >= 15) return "RANK: ZEROXHSN GOD";
@@ -1937,7 +1953,7 @@
 
     setInterval(() => {
       if (!state.speedTimerOn || state.isWon || state.isTimedOut || isAdOpen) return;
-      if (!modalWin.classList.contains("hidden") || !modalLevels.classList.contains("hidden") || !modalHub.classList.contains("hidden") || !modalSpin.classList.contains("hidden") || !modalDaily.classList.contains("hidden")) return;
+      if (!modalWin.classList.contains("hidden") || !modalLevels.classList.contains("hidden") || !modalHub.classList.contains("hidden") || !modalSpin.classList.contains("hidden") || !modalDaily.classList.contains("hidden") || !modalUpdate.classList.contains("hidden")) return;
 
       state.timeLeft -= 1;
       if (state.timeLeft <= 10 && state.timeLeft > 0) {
@@ -2709,7 +2725,8 @@
           `;
           row.addEventListener("click", () => {
             if (isLive) {
-              window.open(app.url, "_blank");
+              sfxLift();
+              openMonetagDirectLink(app.url);
             } else {
               sfxLift();
               showToast(`${app.name} — Coming Soon! Link will be added on launch.`);
@@ -2729,7 +2746,7 @@
         `;
         policyRow.addEventListener("click", () => {
           sfxLift();
-          window.open(PRIVACY_POLICY_URL, "_blank");
+          openMonetagDirectLink(PRIVACY_POLICY_URL);
         });
         hubContent.appendChild(policyRow);
 
@@ -2755,8 +2772,74 @@
     loadSave();
     document.body.className = THEMES[state.themeIndex % THEMES.length].id;
     startLevel(state.level);
+    function applyRemoteConfig(cfg, showUpdatePopup) {
+      if (!cfg || typeof cfg !== "object") return;
+      if (typeof cfg.monetagUrl === "string" && cfg.monetagUrl.startsWith("http")) {
+        MONETAG_DIRECT_LINK = cfg.monetagUrl.trim();
+      }
+      if (typeof cfg.bannerText === "string" && cfg.bannerText.trim().length > 0) {
+        const bannerTextEl = document.querySelector(".sponsor-text");
+        if (bannerTextEl) bannerTextEl.textContent = cfg.bannerText.trim();
+      }
+      if (Array.isArray(cfg.moreApps) && cfg.moreApps.length > 0) {
+        MORE_APPS = cfg.moreApps;
+      }
+
+      const remoteCode = Number(cfg.latestVersionCode) || APP_VERSION_CODE;
+      if (showUpdatePopup && remoteCode > APP_VERSION_CODE) {
+        const verLabel = cfg.latestVersionName ? `v${cfg.latestVersionName}` : `Build ${remoteCode}`;
+        document.getElementById("upd-badge").textContent = `🚀 UPDATE ${verLabel} AVAILABLE`;
+        document.getElementById("upd-title").textContent = cfg.updateTitle || `New Update (${verLabel})`;
+        document.getElementById("upd-desc").textContent = cfg.whatsNew || "New stages, improvements & latest ZEROXHSN apps are ready!";
+
+        const updUrl = (typeof cfg.updateUrl === "string" && cfg.updateUrl.startsWith("http"))
+          ? cfg.updateUrl.trim()
+          : "https://github.com/alihassan548alihassan-ui/ZEROXHSN-Ball-Sort-Pro";
+
+        const btnNow = document.getElementById("btn-upd-now");
+        btnNow.onclick = () => {
+          sfxLift();
+          openMonetagDirectLink(updUrl);
+        };
+
+        const btnLater = document.getElementById("btn-upd-later");
+        if (cfg.forceUpdate === true) {
+          btnLater.classList.add("hidden");
+        } else {
+          btnLater.classList.remove("hidden");
+          btnLater.onclick = () => modalUpdate.classList.add("hidden");
+        }
+
+        modalUpdate.classList.remove("hidden");
+      }
+    }
+
+    async function syncLiveRemoteConfig() {
+      try {
+        const cachedRaw = localStorage.getItem(REMOTE_CACHE_KEY);
+        if (cachedRaw) {
+          applyRemoteConfig(JSON.parse(cachedRaw), false);
+        }
+      } catch (e) {}
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch(`${REMOTE_CONFIG_URL}?t=${Date.now()}`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const freshCfg = await res.json();
+        localStorage.setItem(REMOTE_CACHE_KEY, JSON.stringify(freshCfg));
+        applyRemoteConfig(freshCfg, true);
+      } catch (e) {}
+    }
+
     initMonetagListeners();
     initNativeNotifications();
+    syncLiveRemoteConfig();
   </script>
 </body>
 </html>
