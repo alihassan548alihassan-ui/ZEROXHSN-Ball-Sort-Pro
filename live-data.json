@@ -1,0 +1,30 @@
+{
+  "latestVersionCode": 5,
+  "latestVersionName": "0.1",
+  "forceUpdate": false,
+  "updateTitle": "New Update Ready!",
+  "whatsNew": "New 5-Ball Extreme levels, faster performance & new ZEROXHSN apps added!",
+  "updateUrl": "https://apkpure.com/developer/ZEROXHSN",
+  "monetagUrl": "https://uplcm.com/4/12369776",
+  "bannerText": "\u26a1 Featured Partner Offer \u2022 Support Studio",
+  "moreApps": [
+    {
+      "name": "HSN Ai Prompt",
+      "desc": "Viral AI Photo & Video Prompts Hub",
+      "badge": "LIVE",
+      "url": "https://apkpure.com/hsn-ai-prompts/com.hsnaiprompt.app"
+    },
+    {
+      "name": "Nimaz Guide",
+      "desc": "Complete Offline Prayer & Wudu Guide",
+      "badge": "COMING SOON",
+      "url": ""
+    },
+    {
+      "name": "HSN Ai Shot",
+      "desc": "Smart AI Short-Video Clipper",
+      "badge": "COMING SOON",
+      "url": ""
+    }
+  ]
+}
